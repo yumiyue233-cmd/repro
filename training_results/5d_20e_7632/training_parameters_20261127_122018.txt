@@ -1,0 +1,286 @@
+========== D2NN 训练实验参数记录 ==========
+
+training_time:
+"2026-11-27 12:20:18"
+
+model_name:
+"D2NN_with_nonlinear"
+
+GRID_SIZE:
+56
+
+UPSAMPLE_SIZE:
+56
+
+NUM_DIFFRACTION_LAYERS:
+5
+
+input_dtype:
+"complex64"
+
+layer_names:
+[
+    "input_field",
+    "diffraction_layer_1",
+    "diffraction_layer_2",
+    "diffraction_layer_3",
+    "diffraction_layer_4",
+    "diffraction_layer_5",
+    "propagation_to_detector",
+    "detector"
+]
+
+layer_types:
+[
+    "InputLayer",
+    "DiffractionLayer",
+    "DiffractionLayer",
+    "DiffractionLayer",
+    "DiffractionLayer",
+    "DiffractionLayer",
+    "AngularSpectrumPropagation",
+    "Detector"
+]
+
+WAVELENGTH_m:
+0.00075
+
+PIXEL_PITCH_m:
+0.0001
+
+LAYER_DISTANCE_m:
+0.03
+
+DETECTOR_DISTANCE_m:
+0.01
+
+NONLINEAR_DISTANCE_m:
+0.0
+
+MATERIAL_REFRACTIVE_INDEX:
+1.7227
+
+AIR_REFRACTIVE_INDEX:
+1.0003
+
+DELTA_N:
+0.7223999999999999
+
+PROPAGATION_GEOMETRY:
+{
+    "num_diffraction_layers": 5,
+    "num_nonlinear_gaps": 0,
+    "diffraction_distance": 0.15,
+    "nonlinear_distance": 0.0,
+    "detector_distance": 0.01,
+    "total_distance": 0.16
+}
+
+USE_NONLINEAR_CONFIGURED:
+false
+
+NONLINEAR_CONFIG_CONFIGURED:
+[
+    {
+        "enabled": true,
+        "activation": "relu",
+        "params": {
+            "threshold": 0.2
+        }
+    },
+    {
+        "enabled": false,
+        "activation": null,
+        "params": {}
+    }
+]
+
+NONLINEAR_GAP_COUNT:
+2
+
+NONLINEAR_LAYER_COUNT_CONFIGURED:
+0
+
+NONLINEAR_LAYER_COUNT_ACTUAL:
+0
+
+NONLINEAR_LAYERS_ACTUAL:
+[]
+
+NONLINEAR_GAP_RECORDS:
+[
+    {
+        "gap_index": 0,
+        "between_diffraction_layers": "1-2",
+        "configured_enabled": true,
+        "effective_enabled": false,
+        "activation": "relu",
+        "params": {
+            "threshold": 0.2
+        },
+        "actually_built": false,
+        "actual_layer_name": null,
+        "actual_activation": null,
+        "configuration_matches_model": true
+    },
+    {
+        "gap_index": 1,
+        "between_diffraction_layers": "2-3",
+        "configured_enabled": false,
+        "effective_enabled": false,
+        "activation": null,
+        "params": {},
+        "actually_built": false,
+        "actual_layer_name": null,
+        "actual_activation": null,
+        "configuration_matches_model": true
+    }
+]
+
+NONLINEAR_ENABLED_ACTUAL:
+false
+
+BATCH_SIZE:
+8
+
+EPOCHS_configured:
+20
+
+LEARNING_RATE_initial:
+0.005
+
+KEEP_TRAINING:
+false
+
+BUFFER_SIZE:
+1000
+
+loss_function:
+"Mean Squared Error (MSE)"
+
+optimizer:
+"Adam"
+
+learning_rate_schedule:
+"ExponentialDecay"
+
+decay_steps:
+100000
+
+decay_rate:
+0.96
+
+trainable_parameters:
+15680
+
+non_trainable_parameters:
+0
+
+argmax_test_accuracy:
+0.761
+
+test_metrics:
+{
+    "categorical_accuracy": 0.7609999775886536,
+    "loss": 0.04351816326379776
+}
+
+epochs_completed:
+12
+
+training_loss:
+[
+    0.06543442606925964,
+    0.04577382653951645,
+    0.0444650836288929,
+    0.043962281197309494,
+    0.04364834353327751,
+    0.04341931268572807,
+    0.043280601501464844,
+    0.04315768927335739,
+    0.04306687042117119,
+    0.04297582060098648,
+    0.04291440546512604,
+    0.04285378381609917
+]
+
+validation_loss:
+[
+    0.04784221202135086,
+    0.04553434997797012,
+    0.04492603614926338,
+    0.044339485466480255,
+    0.04407424479722977,
+    0.04388629272580147,
+    0.043995004147291183,
+    0.04368213936686516,
+    0.04351816326379776,
+    0.04357760772109032,
+    0.04380781948566437,
+    0.043624743819236755
+]
+
+training_accuracy:
+[
+    0.5460833311080933,
+    0.751966655254364,
+    0.7619500160217285,
+    0.7640833258628845,
+    0.7668166756629944,
+    0.7676166892051697,
+    0.7696333527565002,
+    0.7706000208854675,
+    0.7706833481788635,
+    0.7705666422843933,
+    0.7716000080108643,
+    0.7723666429519653
+]
+
+validation_accuracy:
+[
+    0.7368999719619751,
+    0.7437999844551086,
+    0.756600022315979,
+    0.7578999996185303,
+    0.7609999775886536,
+    0.7620999813079834,
+    0.7551000118255615,
+    0.7577999830245972,
+    0.7609999775886536,
+    0.761900007724762,
+    0.7628999948501587,
+    0.7631999850273132
+]
+
+========== 模型结构 ==========
+Model: "D2NN_with_nonlinear"
+┌─────────────────────────────────┬────────────────────────┬───────────────┐
+│ Layer (type)                    │ Output Shape           │       Param # │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ input_field (InputLayer)        │ (None, 56, 56)         │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_1             │ (None, 56, 56)         │         3,136 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_2             │ (None, 56, 56)         │         3,136 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_3             │ (None, 56, 56)         │         3,136 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_4             │ (None, 56, 56)         │         3,136 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_5             │ (None, 56, 56)         │         3,136 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ propagation_to_detector         │ (None, 56, 56)         │             0 │
+│ (AngularSpectrumPropagation)    │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ detector (Detector)             │ (None, 10)             │             0 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 47,041 (183.76 KB)
+ Trainable params: 15,680 (61.25 KB)
+ Non-trainable params: 0 (0.00 B)
+ Optimizer params: 31,361 (122.51 KB)
+

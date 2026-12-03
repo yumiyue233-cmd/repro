@@ -1,4 +1,5 @@
 import os
+import numpy as np
 
 """--------------------- 路径依赖项 ------------------------"""
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -25,9 +26,9 @@ LUMAPIPATH = (r"C:\Program Files\ANSYS Inc\v252\Lumerical\api\python\lumapi.py")
 """--------------------- 神经网络项 ------------------------"""
 BUFFER_SIZE = 1000             # shuffle 缓冲区
 BATCH_SIZE = 8
-EPOCHS = 1                     # 训练轮数
+EPOCHS = 50                     # 训练轮数
 KEEP_TRAINING = False          # True：从已有权重加载后继续训练
-LEARNING_RATE = 0.01
+LEARNING_RATE = 0.005
 
 UPSAMPLE_SIZE = 56             # 输入图像上采样尺寸
 GRID_SIZE = 56                 # 衍射计算网格：56x56（沿用原代码实际尺寸）
@@ -35,22 +36,71 @@ WAVELENGTH = 0.75e-3           # 波长，单位 m；0.75 mm，属于毫米波�
 PIXEL_PITCH = 100e-6           # 网格采样间距，单位 m
 LAYER_DISTANCE = 3e-2          # 两相位层之间的传播距离，单位 m
 DETECTOR_DISTANCE = 1e-2       # 第二相位层到探测器的传播距离，单位 m
-NUM_DIFFRACTION_LAYERS = 2     # 衍射层数量
+NONLINEAR_DISTANCE = 0.0       # 非线性层前的额外自由空间传播距离，单位：m，默认不增加传播距离
+NUM_DIFFRACTION_LAYERS = 5     # 衍射层数量
 MATERIAL_REFRACTIVE_INDEX = 1.7227  # 材料折射率
 AIR_REFRACTIVE_INDEX = 1.0003   # 空气折射率
-# 非线性层配置
+
+# ==================== 输入光场编码配置 ====================
+
+# 可选：
+# "phase"     ：相位编码（原有方式）
+# "intensity" ：强度编码（文献对应的输入思路）
+INPUT_ENCODING = "intensity"
+
+# 初始背景相位，单位 rad
+# 理想平面波入射时设为 0
+INPUT_BASE_PHASE = 0.0
+
+# 相位编码深度
+# 保留原有 phase = 2*pi*image 的方式
+INPUT_PHASE_SCALE = 2.0 * np.pi
+
+# 强度编码的输入强度尺度
+# 当前设为 1.0，代表归一化相对强度，不代表 W/m²。
+# 后续使用真实材料参数时，需要替换为经过标定的物理强度。
+INPUT_INTENSITY_SCALE = 1.0
+
+# ==================== 非线性层配置 ====================
+
+# 全局非线性层总开关
 USE_NONLINEAR = True
-# 可以分别配置每个衍射层之间的非线性函数
+
+# 每两个相邻衍射层之间独立设置
+# 配置数量必须等于 NUM_DIFFRACTION_LAYERS - 1
+# relu / sigmoid / tanh / softplus
+# power / saturable / linear
 NONLINEAR_CONFIG = [
+    # 衍射层1与衍射层2之间
     {
+        "enabled": True,
         "activation": "relu",
-        "params": {"threshold": 0.001}
+        "params": {
+            "threshold": 0.2
+        }
     },
-    # {
-    #     "activation": "saturable",
-    #     "params": {"saturation_intensity": 1.0}
-    # },
+    # 衍射层2与衍射层3之间
+    {
+        "enabled": False,
+        "activation": None,
+        "params": {}
+    },
+    # 34
+    {
+        "enabled": False,
+        "activation": None,
+        "params": {}
+    },
+    # 45
+    {
+        "enabled": True,
+        "activation": "sigmoid",
+        "params": {}
+    },
+
+
 ]
+
 
 DETECTOR_REGIONS_BASE500 = [    # 探测区域 500x500 参考坐标，顺序为 (x0,x1,y0,y1)
     (120, 170, 120, 170),

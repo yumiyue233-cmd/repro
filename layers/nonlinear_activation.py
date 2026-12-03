@@ -129,9 +129,25 @@ class NonlinearActivation(tf.keras.layers.Layer):
             0.0
         )
 
-        # 4. 根据目标光强计算振幅缩放比例
-        scale = tf.sqrt(
-            output_intensity / (intensity + self.epsilon)
+        # 4. 计算振幅缩放比例，避免 sqrt(0) 的梯度奇异问题
+
+        ratio = output_intensity / (
+                intensity + self.epsilon
+        )
+
+        # 避免平方根的输入为0
+        safe_ratio = tf.maximum(
+            ratio,
+            self.epsilon
+        )
+
+        scale = tf.sqrt(safe_ratio)
+
+        # 对被 ReLU 截断的像素，仍然保持严格的零输出
+        scale = tf.where(
+            output_intensity > 0.0,
+            scale,
+            tf.zeros_like(scale)
         )
 
         # 5. 保留输入相位
@@ -139,6 +155,7 @@ class NonlinearActivation(tf.keras.layers.Layer):
             scale,
             dtype=inputs.dtype
         )
+
 
     def get_config(self):
 

@@ -22,22 +22,25 @@ from utils import (
     save_training_record,
     load_dataset,
     preprocess_image,
-    preprocess,
     build_dataset,
     phase_to_height,
     save_height_map,
+    extract_phase_maps,
+    export_height_maps_as_images,
+    calculate_propagation_geometry,
+    print_propagation_geometry,
+    view_d2nn_layers,
+    plot_training_history,
+    plot_confusion_matrix,
+    plot_random_test_results,
+    plot_detector_layout,
 )
 # 角谱传波工具、非线性激活函数、网络结构(已在model中完成，只导入探测器区域数据)
 from layers import (
-    AngularSpectrumPropagation,
-    NonlinearActivation,
-    PhaseConstraint,
-    DiffractionLayer,
-    Detector,
     scaled_detector_regions
 )
 # 神经网络模型
-from model import build_d2nn
+from D2NNpy_model import build_d2nn
 
 from configs import (
     # 路径项
@@ -55,6 +58,7 @@ from configs import (
     WAVELENGTH,
     LAYER_DISTANCE,
     DETECTOR_DISTANCE,
+    NONLINEAR_DISTANCE,
     MATERIAL_REFRACTIVE_INDEX,
     AIR_REFRACTIVE_INDEX,
     # 神经网络参数项
@@ -120,9 +124,75 @@ D2NN = build_d2nn()
 D2NN.summary()
 
 
+# ==================== 传播距离 ====================
+geometry = calculate_propagation_geometry(
+    num_diffraction_layers=NUM_DIFFRACTION_LAYERS,
+    layer_distance=LAYER_DISTANCE,
+    detector_distance=DETECTOR_DISTANCE,
+    use_nonlinear=USE_NONLINEAR,
+    nonlinear_distance=NONLINEAR_DISTANCE,
+    nonlinear_config=NONLINEAR_CONFIG
+)
+
+print_propagation_geometry(geometry)
+
+# ==================== 各网络层光强诊断 ====================
+# 首先检查当前模型中实际构建了哪些层
+print("\n========== 当前网络非线性结构检查 ==========")
+print("全局非线性开关：", USE_NONLINEAR)
+print("衍射层数量：", NUM_DIFFRACTION_LAYERS)
+print("非线性配置数量：", len(NONLINEAR_CONFIG))
+print("\n各间隔非线性配置：")
+
+for i, config in enumerate(NONLINEAR_CONFIG):
+
+    print(
+        f"衍射层 {i + 1} -> 衍射层 {i + 2}: "
+        f"enabled={config['enabled']}, "
+        f"activation={config['activation']}, "
+        f"params={config['params']}"
+    )
+
+print("\n实际构建的网络层：")
+
+for layer in D2NN.layers:
+    print(
+        f"{layer.name:<35} "
+        f"{layer.__class__.__name__}"
+    )
+
+actual_nonlinear_count = sum(
+    1 for layer in D2NN.layers
+    if layer.__class__.__name__ == "NonlinearActivation"
+)
+
+print("\n实际非线性层数量：", actual_nonlinear_count)
+
+# 取一个测试样本
+debug_fields, debug_labels = next(
+    iter(test_dataset.take(1))
+)
+
+# 查看网络各层的光强和相位
+view_d2nn_layers(
+    model=D2NN,
+    sample_field=debug_fields.numpy(),
+    sample_index=0,
+    save_path=os.path.join(
+        RESULTS_DIR,
+        "layer_viewer_before_training.png"
+    ),
+    input_images=test_images[:len(debug_fields)],
+    input_labels=np.argmax(
+        debug_labels.numpy(),
+        axis=1
+    )
+)
+
+
 # --------------------------- 6. 训练与保存 ---------------------------
 def loss_function(y_true, detector_intensity):
-    """沿用原笔记本的 MSE 目标；输出是区域平均光强，不是概率。"""
+    """MSE 目标；输出是区域平均光强。"""
     y_true = tf.cast(y_true, tf.float32)
     detector_intensity = tf.cast(detector_intensity, tf.float32)
     return tf.reduce_mean(tf.square(detector_intensity - y_true))
@@ -135,10 +205,56 @@ lr_schedule = tf.keras.optimizers.schedules.ExponentialDecay(   #学习率每经
     staircase=True,
 )
 D2NN.compile(
-    optimizer=tf.keras.optimizers.Adam(learning_rate=lr_schedule),
+    optimizer=tf.keras.optimizers.Adam(learning_rate=lr_schedule, clipnorm=1.0),
     loss=loss_function,
     metrics=[tf.keras.metrics.CategoricalAccuracy(name="categorical_accuracy")],
 )
+
+# ==================== 训练前梯度检查 ====================
+
+x_batch, y_batch = next(iter(train_dataset))
+
+with tf.GradientTape() as tape:
+
+    predictions = D2NN(
+        x_batch,
+        training=True
+    )
+
+    loss = loss_function(
+        y_batch,
+        predictions
+    )
+
+gradients = tape.gradient(
+    loss,
+    D2NN.trainable_variables
+)
+
+print("\n========== 梯度检查 ==========")
+print("初始 Loss:", loss.numpy())
+
+for variable, grad in zip(
+    D2NN.trainable_variables,
+    gradients
+):
+
+    if grad is None:
+        print(variable.name, "梯度为 None")
+        continue
+
+    finite = tf.reduce_all(
+        tf.math.is_finite(grad)
+    )
+
+    print(
+        variable.name,
+        "梯度最大值:",
+        tf.reduce_max(tf.abs(grad)).numpy(),
+        "梯度是否全部有限:",
+        finite.numpy()
+    )
+
 
 if KEEP_TRAINING:
     if not os.path.exists(WEIGHTS_PATH):
@@ -151,6 +267,9 @@ checkpoint = tf.keras.callbacks.ModelCheckpoint(
     filepath=WEIGHTS_PATH,
     save_weights_only=True,
     save_freq="epoch",
+    monitor="val_loss",
+    mode="min",
+    save_best_only=True,
     verbose=1,
 )
 
@@ -162,275 +281,71 @@ history = D2NN.fit(
     train_dataset,
     epochs=EPOCHS,
     validation_data=test_dataset,
-    callbacks=[checkpoint, early_stopping],
+    callbacks=[checkpoint, early_stopping, tf.keras.callbacks.TerminateOnNaN()],
 )
 
 
 # 训练曲线。
-fig, axes = plt.subplots(1, 2, figsize=(12, 4))
-axes[0].plot(history.history.get("loss", []), label="train loss")
-axes[0].plot(history.history.get("val_loss", []), label="validation loss")
-axes[0].set_title("Loss")
-axes[0].set_xlabel("Epoch")
-axes[0].legend()
-acc_key = "categorical_accuracy"
-if acc_key in history.history:
-    axes[1].plot(history.history[acc_key], label="train accuracy")
-    axes[1].plot(history.history.get("val_" + acc_key, []), label="validation accuracy")
-axes[1].set_title("Categorical accuracy")
-axes[1].set_xlabel("Epoch")
-axes[1].legend()
-plt.tight_layout()
-plt.show()
+plot_training_history(
+    history=history,
+    save_path=os.path.join(
+        RESULTS_DIR,
+        "training_history.png"
+    ),
+    show=True
+)
+
 
 # --------------------------- 7. 评估 ---------------------------
 test_metrics = D2NN.evaluate(test_dataset, return_dict=True, verbose=1)
 print("测试集指标:", test_metrics)
 
+# 基于探测器最大光强计算分类准确率
+# 获取模型预测结果
+detector_outputs = D2NN.predict(test_dataset, verbose=1)
 
-# --------------------------- 7.1 混淆矩阵与随机测试结果可视化 ---------------------------
-# Fashion-MNIST 标签顺序；若本地数据实际为普通 MNIST，类别名称需相应修改。
-CLASS_NAMES = [
-    "T-shirt/top", "Trouser", "Pullover", "Dress", "Coat",
-    "Sandal", "Shirt", "Sneaker", "Bag", "Ankle boot"
-]
+# 预测类别：模型输出为 (样本数, 10)
+predicted_labels = np.argmax(detector_outputs, axis=1)
 
-# 先对整个测试集进行预测。Detector 输出的是 10 个探测区域的平均光强，
-# 因此以光强最大的探测区域作为网络预测类别。
-test_detector_outputs = D2NN.predict(test_dataset, verbose=1)
-predicted_labels = np.argmax(test_detector_outputs, axis=1)
-true_labels = test_labels.astype(np.int32)
+# 真实标签：兼容 one-hot 和整数标签
+test_labels = np.asarray(test_labels)
 
-# 使用 NumPy 统计混淆矩阵，避免额外引入绘图依赖。
-confusion = np.zeros((10, 10), dtype=np.int64)
-np.add.at(confusion, (true_labels, predicted_labels), 1)
-
-test_accuracy = float(np.mean(predicted_labels == true_labels))
-print(f"测试集分类准确率（argmax）: {test_accuracy:.4%}")
-
-fig, ax = plt.subplots(figsize=(9, 8))
-im = ax.imshow(confusion, cmap="Blues")
-fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04, label="样本数量")
-ax.set(
-    title=f"Confusion Matrix (Test Accuracy: {test_accuracy:.2%})",
-    xlabel="Predicted label",
-    ylabel="True label",
-    xticks=np.arange(10),
-    yticks=np.arange(10),
-)
-ax.set_xticklabels(CLASS_NAMES, rotation=45, ha="right")
-ax.set_yticklabels(CLASS_NAMES)
-
-# 在每个格子中标注数量；对角线使用较深文字以便阅读。
-threshold = confusion.max() / 2.0 if confusion.size else 0
-for row in range(10):
-    for col in range(10):
-        ax.text(
-            col, row, f"{confusion[row, col]}",
-            ha="center", va="center",
-            color="white" if confusion[row, col] > threshold else "black",
-            fontsize=8,
-        )
-
-fig.tight_layout()
-fig.savefig(CONFUSION_MATRIX_PATH, dpi=300, bbox_inches="tight")
-plt.show()
-print(f"混淆矩阵已保存：{CONFUSION_MATRIX_PATH}")
-
-# 构造一个共享 D2NN 权重的辅助模型，输出最后传播到探测器平面的复数光场。
-# 取模平方得到探测器平面的二维光强分布，用于结果组图的第 2 列。
-detector_plane_model = tf.keras.Model(
-    inputs=D2NN.input,
-    outputs=D2NN.get_layer("propagation_to_detector").output,
-    name="D2NN_detector_plane_visualization",
-)
-
-# 随机抽取最多 10 张测试图像；固定随机种子便于复现实验图。
-NUM_VISUALIZATION_SAMPLES = min(10, len(test_images))
-VISUALIZATION_RANDOM_SEED = 42
-rng = np.random.default_rng(VISUALIZATION_RANDOM_SEED)
-selected_indices = rng.choice(
-    len(test_images), size=NUM_VISUALIZATION_SAMPLES, replace=False
-)
-
-# 使用与测试阶段完全相同的 preprocess 函数生成输入复数光场。
-selected_fields = np.stack([
-    preprocess_image(test_images[idx]).numpy()
-    for idx in selected_indices
-]).astype(np.complex64)
-
-# 获取最后探测平面的光强，以及对应的 10 个探测器输出。
-detector_plane_fields = detector_plane_model.predict(
-    selected_fields, batch_size=BATCH_SIZE, verbose=0
-)
-detector_plane_intensity = np.abs(detector_plane_fields) ** 2
-selected_detector_outputs = test_detector_outputs[selected_indices]
-selected_true_labels = true_labels[selected_indices]
-selected_predicted_labels = predicted_labels[selected_indices]
-
-# 10 行 × 5 列：
-# 输入图像 | 探测平面光强 | 10 个探测器读数 | 真实标签 | 识别标签
-fig, axes = plt.subplots(
-    NUM_VISUALIZATION_SAMPLES, 5,
-    figsize=(19, max(3.0 * NUM_VISUALIZATION_SAMPLES, 8)),
-    squeeze=False,
-    gridspec_kw={"width_ratios": [1.0, 1.0, 1.8, 0.75, 0.75]},
-)
-
-column_titles = [
-    "Input image",
-    "Output intensity",
-    "Detector results",
-    "True label",
-    "Predicted label",
-]
-for col, title in enumerate(column_titles):
-    axes[0, col].set_title(title, fontsize=12, fontweight="bold", pad=12)
-
-# 获取10个探测器在实际56×56网格中的坐标
-detector_regions = scaled_detector_regions(GRID_SIZE)
-
-for row, sample_idx in enumerate(selected_indices):
-    # 第 1 列：原始 28×28 灰度输入图像。
-    ax = axes[row, 0]
-    ax.imshow(test_images[sample_idx].squeeze(), cmap="gray", vmin=0, vmax=255)
-    ax.set_ylabel(f"Sample {row + 1}", fontsize=9)
-    ax.set_xticks([])
-    ax.set_yticks([])
-
-    # 第 2 列：最后探测平面的二维光强分布，并标注10个探测器区域
-    ax = axes[row, 1]
-    output_image = detector_plane_intensity[row]
-
-    # 显示探测平面光强
-    im_out = ax.imshow(
-        output_image,
-        cmap="inferno",
-        interpolation="nearest"
+if test_labels.ndim == 2:
+    true_labels = np.argmax(test_labels, axis=1)
+elif test_labels.ndim == 1:
+    true_labels = test_labels.astype(np.int64)
+else:
+    raise ValueError(
+        f"不支持的 test_labels 维度：{test_labels.shape}"
     )
 
-    # 逐个绘制探测器矩形框
-    for detector_id, (x0, x1, y0, y1) in enumerate(detector_regions):
-        # 绘制矩形框
-        rect = Rectangle(
-            (y0 - 0.5, x0 - 0.5),
-            y1 - y0,
-            x1 - x0,
-            linewidth=1.5,
-            edgecolor="cyan",
-            facecolor="none"
-        )
+# 计算准确率
+test_accuracy = np.mean(predicted_labels == true_labels)
 
-        ax.add_patch(rect)
+print(f"测试集 Argmax 准确率: {test_accuracy:.4%}")
 
-        # 在矩形中心标注探测器编号
-        ax.text(
-            (y0 + y1 - 1) / 2,
-            (x0 + x1 - 1) / 2,
-            str(detector_id),
-            color="white",
-            fontsize=6,
-            fontweight="bold",
-            ha="center",
-            va="center",
-            bbox=dict(
-                facecolor="black",
-                alpha=0.65,
-                edgecolor="none",
-                pad=0.5
-            )
-        )
+print(f"基于探测器最大光强的分类准确率: {test_accuracy:.4%}")
 
-    ax.set_xticks([])
-    ax.set_yticks([])
-
-    # 第 3 列：10 个探测区域的平均光强。
-    ax = axes[row, 2]
-    values = selected_detector_outputs[row]
-    bar_colors = [
-        "tab:orange" if cls == selected_predicted_labels[row] else "steelblue"
-        for cls in range(10)
-    ]
-    ax.bar(np.arange(10), values, color=bar_colors, width=0.8)
-    ax.set_xticks(np.arange(10))
-    ax.set_xticklabels([str(i) for i in range(10)], fontsize=7)
-    ax.tick_params(axis="y", labelsize=7)
-    ax.set_xlabel("Detector / class", fontsize=8)
-    ax.grid(axis="y", linestyle="--", alpha=0.3)
-
-    # 第 4 列：真实类别标签。
-    true_id = int(selected_true_labels[row])
-    ax = axes[row, 3]
-    ax.axis("off")
-    ax.text(
-        0.5, 0.5,
-        f"{true_id}\n{CLASS_NAMES[true_id]}",
-        ha="center", va="center", fontsize=10,
-    )
-
-    # 第 5 列：预测类别标签；正确/错误分别用不同颜色标识。
-    pred_id = int(selected_predicted_labels[row])
-    ax = axes[row, 4]
-    ax.axis("off")
-    ax.text(
-        0.5, 0.5,
-        f"{pred_id}\n{CLASS_NAMES[pred_id]}",
-        ha="center", va="center", fontsize=10,
-        color="green" if pred_id == true_id else "red",
-        fontweight="bold",
-    )
-
-fig.suptitle(
-    "Random Test Samples: Input / Detector-plane Output / Detector Readings / Labels",
-    fontsize=14, y=1.002,
-)
-fig.tight_layout()
-random_results_path = os.path.join(RESULTS_DIR, "random_test_results_10x5.png")
-fig.savefig(random_results_path, dpi=300, bbox_inches="tight")
-plt.show()
-print(f"随机测试结果 10×5 组图已保存：{random_results_path}")
-
-# 同时保存混淆矩阵数值、测试集预测结果和本次随机抽样索引，便于后续分析。
-np.save(os.path.join(RESULTS_DIR, "confusion_matrix.npy"), confusion)
-np.savez(
-    os.path.join(RESULTS_DIR, "test_predictions.npz"),
-    true_labels=true_labels,
-    predicted_labels=predicted_labels,
-    detector_outputs=test_detector_outputs,
-    selected_indices=selected_indices,
-)
-print("混淆矩阵数据和测试集预测结果已保存。")
 
 # --------------------------- 8. 相位权重 -> 相对高度图 ---------------------------
-phase_maps = []
-
-for i in range(NUM_DIFFRACTION_LAYERS):
-
-    layer_name = f"diffraction_layer_{i + 1}"
-
-    layer = D2NN.get_layer(layer_name)
-
-    phase = np.mod(
-        layer.phase.numpy(),
-        2.0 * np.pi
-    )
-
-    phase_maps.append(phase)
-
-phase_maps = np.asarray(
-    phase_maps,
-    dtype=np.float32
+phase_maps = extract_phase_maps(
+    D2NN,
+    NUM_DIFFRACTION_LAYERS
 )
 
-# 调用工具函数进行相位到高度的转换
 height_map = phase_to_height(phase_maps)
 
-# 保存高度图
 save_height_map(
     height_map,
     HEIGHT_MAP_PATH
 )
-print(f"所有衍射层高度图已保存：{HEIGHT_MAP_PATH}")
+
+export_height_maps_as_images(
+    height_map,
+    GRAY_IMAGE_DIR,
+    WAVELENGTH,
+    MATERIAL_REFRACTIVE_INDEX - AIR_REFRACTIVE_INDEX
+)
 
 
 # --------------------------- 所有衍射层高度图可视化 ---------------------------
@@ -520,6 +435,7 @@ save_training_record(
     argmax_test_accuracy=test_accuracy,
 
     # 非线性层设置
-    use_nonline=USE_NONLINEAR,
+    use_nonlinear=USE_NONLINEAR,
     nonlinear_config=NONLINEAR_CONFIG,
+    geometry=geometry,
 )

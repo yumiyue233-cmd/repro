@@ -5,8 +5,11 @@ import tensorflow as tf
 import matplotlib.pyplot as plt
 
 from matplotlib.patches import Rectangle
-# from configs import GRID_SIZE
-# from layers import scaled_detector_regions
+
+from .optical_diagnostics import (
+    calculate_intensity,
+    calculate_intensity_stats,
+)
 
 def view_d2nn_layers(
     model,
@@ -243,7 +246,7 @@ def view_d2nn_layers(
 
         field = output[sample_index]
 
-        intensity = np.abs(field) ** 2
+        intensity = calculate_intensity(field)
         phase = np.angle(field)
 
         intensity_maps.append(intensity)
@@ -348,12 +351,13 @@ def view_d2nn_layers(
         # ==================== 第三列：光强数据 ====================
 
         # 计算当前层光强统计数据
-        total_power = np.sum(intensity)
-        max_power = np.max(intensity)
-        min_power = np.min(intensity)
-        mean_power = np.mean(intensity)
+        stats = calculate_intensity_stats(intensity)
 
-        zero_ratio = np.mean(intensity < 1e-10) * 100
+        total_power = stats["total"]
+        max_power = stats["max"]
+        min_power = stats["min"]
+        mean_power = stats["mean"]
+        zero_ratio = stats["near_zero_ratio"] * 100
 
         # 第三列关闭坐标轴
         axes[i, 2].axis("off")

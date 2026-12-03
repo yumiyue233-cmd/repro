@@ -18,6 +18,7 @@ def save_training_record(
     argmax_test_accuracy=None,
     use_nonline=None,
     nonlinear_config=None,
+    geometry=None
 ):
     """
     保存本次 D2NN 实验参数、训练历史和模型结构。
@@ -95,6 +96,17 @@ def save_training_record(
 
         "layer_types": [
             layer.__class__.__name__ for layer in model.layers
+        ],
+
+        # 非线性传播参数
+        "NONLINEAR_DISTANCE_m": cfg.NONLINEAR_DISTANCE,
+
+        # 实际传播路径统计
+        "propagation_geometry": geometry,
+
+        # 实际构建的模型层
+        "actual_layer_names": [
+            layer.name for layer in model.layers
         ],
 
         # 4. 光学传播参数

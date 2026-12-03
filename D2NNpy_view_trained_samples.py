@@ -33,28 +33,36 @@ from configs import (
     LAYER_DISTANCE,
     DETECTOR_DISTANCE,
 
+    BATCH_SIZE,
+
     USE_NONLINEAR,
     NONLINEAR_CONFIG,
 )
 
 from utils import (
-    load_mnist,
     view_d2nn_layers,
     load_test_dataset,
-    preprocess_image
+    preprocess_image,
+    build_dataset,
+
+    plot_confusion_matrix,
+    plot_random_test_results,
+    plot_detector_layout
 )
 
-from model import build_d2nn
+from layers import scaled_detector_regions
+
+from D2NNpy_model import build_d2nn
 
 
-# ==================== 2. 自定义查看参数 ====================
+# ==================== 2. 逐张查看参数 ====================
 
 # 是否随机抽取图片
 RANDOM_SAMPLE = False
 
 # 指定测试集图片索引，索引从 0 开始
 # 例如 [0, 5, 20] 表示查看测试集中的第 1、6、21 张图片
-SAMPLE_INDICES = [0, 5, 20]
+SAMPLE_INDICES = [0]
 
 # RANDOM_SAMPLE=True 时，随机抽取的图片数量
 RANDOM_COUNT = 3
@@ -64,6 +72,16 @@ RANDOM_SEED = 42
 
 # 是否保存可视化图片
 SAVE_FIGURES = True
+
+
+# ==================== 3. 十张图片组图参数 ====================
+
+# 组图固定随机抽取数量
+GROUP_SAMPLE_COUNT = 10
+
+# 组图固定随机种子
+GROUP_RANDOM_SEED = 42
+
 
 # ==================== 3. Fashion-MNIST 类别名称 ====================
 
@@ -79,86 +97,13 @@ CLASS_NAMES = [
     "Bag",
     "Ankle boot",
 ]
-
-
-# ==================== 4. 输入图像预处理 ====================
-
-def preprocess_one_image(image):
-    """
-    将一张 28×28 灰度图像转换为 D2NN 输入复数光场。
-
-    完全对应训练代码中的 preprocess()：
-
-    1. 转换为 float32；
-    2. 最近邻插值放大至 UPSAMPLE_SIZE；
-    3. 除以 255；
-    4. 将灰度值转换为相位；
-    5. 使用 exp(i*phase) 构建复数光场；
-    6. 根据 GRID_SIZE 在四周补零。
-
-    返回：
-        shape = [GRID_SIZE, GRID_SIZE]
-        dtype = complex64
-    """
-
-    image = tf.convert_to_tensor(image, dtype=tf.float32)
-
-    # 调整图像尺寸
-    image = tf.image.resize(
-        image,
-        [UPSAMPLE_SIZE, UPSAMPLE_SIZE],
-        method="nearest"
-    )
-
-    # 归一化
-    image = image / 255.0
-
-    # 去除最后一个灰度通道
-    image = tf.squeeze(image, axis=-1)
-
-    # 灰度值映射为相位
-    phase = 2.0 * np.pi * image
-
-    # 构造单位振幅复数光场
-    field = tf.exp(
-        tf.complex(
-            tf.zeros_like(phase),
-            phase
-        )
-    )
-
-    # 检查网格尺寸
-    if GRID_SIZE < UPSAMPLE_SIZE:
-        raise ValueError(
-            "GRID_SIZE 必须大于或等于 UPSAMPLE_SIZE。"
-        )
-
-    # 与训练代码保持一致：在四周补零
-    total_pad = GRID_SIZE - UPSAMPLE_SIZE
-
-    pad_before = total_pad // 2
-    pad_after = total_pad - pad_before
-
-    field = tf.pad(
-        field,
-        paddings=[
-            [pad_before, pad_after],
-            [pad_before, pad_after]
-        ],
-        mode="CONSTANT",
-        constant_values=tf.constant(
-            0.0 + 0.0j,
-            dtype=tf.complex64
-        )
-    )
-
-    return tf.cast(field, tf.complex64)
-
+# ==================== 4. 图像预处理 ====================
+# 导入
 
 # ==================== 5. D2NN 网络 ====================
 # 导入
 
-# ==================== 6. 选择需要查看的图片 ====================
+# ==================== 6. 逐张查看索引 ====================
 
 def select_sample_indices(dataset_size):
 
@@ -176,25 +121,36 @@ def select_sample_indices(dataset_size):
             dataset_size,
             size=RANDOM_COUNT,
             replace=False
-        )
-
-        indices = indices.tolist()
+        ).tolist()
 
     else:
 
         if len(SAMPLE_INDICES) == 0:
             raise ValueError("SAMPLE_INDICES 不能为空。")
 
-        indices = SAMPLE_INDICES
+        indices = list(SAMPLE_INDICES)
 
         for idx in indices:
             if idx < 0 or idx >= dataset_size:
                 raise IndexError(
-                    f"图片索引 {idx} 超出范围，"
-                    f"有效范围为 0 到 {dataset_size - 1}。"
+                    f"图片索引 {idx} 超出范围。"
                 )
 
     return indices
+
+# ==================== 7. 组图索引 ====================
+def select_group_sample_indices(dataset_size):
+
+    if dataset_size < GROUP_SAMPLE_COUNT:
+        raise ValueError("测试集图片数量不足以生成十张组图。")
+
+    rng = np.random.default_rng(GROUP_RANDOM_SEED)
+
+    return rng.choice(
+        dataset_size,
+        size=GROUP_SAMPLE_COUNT,
+        replace=False
+    ).tolist()
 
 
 # ==================== 7. 主程序 ====================
@@ -217,12 +173,17 @@ def main():
     print("测试集图像形状:", test_images.shape)
     print("测试集标签形状:", test_labels.shape)
 
-    # 选择样本
-    selected_indices = select_sample_indices(
+    # 十张图片组图：固定随机种子 42
+    group_indices = select_group_sample_indices(
         len(test_images)
     )
+    print("\n十张图片组图索引:", group_indices)
 
-    print("\n本次选择的测试集索引:", selected_indices)
+    # 逐张查看：由自定义参数决定
+    view_indices = select_sample_indices(
+        len(test_images)
+    )
+    print("\n逐张查看图片索引:", view_indices)
 
     # 检查权重文件
     if not os.path.exists(WEIGHTS_PATH):
@@ -251,9 +212,136 @@ def main():
     print("模型权重加载成功！")
     print("权重路径:", WEIGHTS_PATH)
 
+    # ==================== 预测整个测试集 ====================
+
+    print("\n========== 开始测试集预测 ==========")
+
+    # 使用与训练阶段相同的数据预处理流程
+    test_dataset = build_dataset(
+        test_images,
+        test_labels,
+        training=False
+    )
+    # 获取所有测试样本的探测器输出
+    test_detector_outputs = model.predict(
+        test_dataset,
+        verbose=1
+    )
+    # 最大探测器响应对应预测类别
+    predicted_labels = np.argmax(
+        test_detector_outputs,
+        axis=1
+    )
+    true_labels = np.asarray(
+        test_labels,
+        dtype=np.int32
+    )
+    # 绘制混淆矩阵
+    confusion, test_accuracy = plot_confusion_matrix(
+        true_labels=true_labels,
+        predicted_labels=predicted_labels,
+        class_names=CLASS_NAMES,
+        save_path=os.path.join(
+            VIEW_RESULTS_DIR,
+            "confusion_matrix.png"
+        ),
+        show=True
+    )
+    print(f"测试集 argmax 准确率：{test_accuracy:.4%}")
+    # 保存数值结果
+    np.save(
+        os.path.join(
+            VIEW_RESULTS_DIR,
+            "confusion_matrix.npy"
+        ),
+        confusion
+    )
+    np.savez(
+        os.path.join(
+            VIEW_RESULTS_DIR,
+            "test_predictions.npz"
+        ),
+        true_labels=true_labels,
+        predicted_labels=predicted_labels,
+        detector_outputs=test_detector_outputs
+    )
+
+
+    # ==================== 随机测试结果 10×5 组图 ====================
+
+    # 生成选中样本的复数输入光场
+    selected_fields = np.stack([
+        preprocess_image(test_images[idx]).numpy()
+        for idx in group_indices
+    ]).astype(np.complex64)
+
+    # 创建探测器平面辅助模型
+    detector_plane_model = tf.keras.Model(
+        inputs=model.input,
+        outputs=model.get_layer(
+            "propagation_to_detector"
+        ).output,
+        name="D2NN_detector_plane_visualization"
+    )
+
+    # 获取选中样本的探测平面复数光场
+    detector_plane_fields = detector_plane_model.predict(
+        selected_fields,
+        batch_size=BATCH_SIZE,
+        verbose=0
+    )
+
+    # 复数光场转光强
+    detector_plane_intensity = np.abs(
+        detector_plane_fields
+    ) ** 2
+
+    # 获取探测器区域坐标
+    detector_regions = scaled_detector_regions(
+        GRID_SIZE
+    )
+
+    # 绘制 10×5 组图
+    plot_random_test_results(
+        test_images=test_images,
+        true_labels=true_labels,
+        predicted_labels=predicted_labels,
+        detector_outputs=test_detector_outputs,
+        detector_plane_intensity=detector_plane_intensity,
+        selected_indices=group_indices,
+        detector_regions=detector_regions,
+        class_names=CLASS_NAMES,
+        save_path=os.path.join(
+            VIEW_RESULTS_DIR,
+            "random_test_results_10x5.png"
+        ),
+        show=True
+    )
+
+    # 保存随机抽样索引
+    np.save(
+        os.path.join(
+            VIEW_RESULTS_DIR,
+            "group_indices.npy"
+        ),
+        group_indices
+    )
+
+    # ==================== 探测器布局图 ====================
+
+    plot_detector_layout(
+        grid_size=GRID_SIZE,
+        detector_regions=detector_regions,
+        save_path=os.path.join(
+            VIEW_RESULTS_DIR,
+            "detector_layout.png"
+        ),
+        show=True
+    )
+
     # ==================== 逐张图片查看 ====================
 
-    for count, sample_idx in enumerate(selected_indices):
+    for count, sample_idx in enumerate(view_indices):
 
         print("\n")
         print("=" * 60)
