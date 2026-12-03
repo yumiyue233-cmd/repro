@@ -63,6 +63,34 @@ INPUT_INTENSITY_SCALE = 1.0
 
 # ==================== 非线性层配置 ====================
 
+# VO2 材料参数  "params": VO2_CONFIG.copy()
+
+VO2_CONFIG = {
+    # 光学参数
+    "wavelength": WAVELENGTH,
+    "thickness": 100e-9,      # VO2 薄膜厚度
+
+    # 绝缘态复折射率
+    "n_ins": 3.0,
+    "k_ins": 0.5,
+
+    # 金属态复折射率
+    "n_met": 2.0,
+    "k_met": 2.0,
+
+    # 周围介质折射率
+    "n_background": 1.0,
+
+    # 相变阈值
+    "threshold": 0.5,
+
+    # 相变过渡宽度
+    "transition_width": 0.1,
+
+    # 额外相位偏移
+    "phase_offset": 0.0,
+}
+
 # 全局非线性层总开关
 USE_NONLINEAR = True
 
