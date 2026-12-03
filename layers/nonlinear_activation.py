@@ -52,6 +52,34 @@ class NonlinearActivation(tf.keras.layers.Layer):
         else:
             self.custom_fn = None
 
+    def _intensity_to_amplitude_scale(
+        self,
+        intensity,
+        output_intensity
+    ):
+        """
+        将输入光强和输出光强转换为振幅比例。
+        """
+
+        ratio = output_intensity / (
+                intensity + self.epsilon
+        )
+
+        safe_ratio = tf.maximum(
+            ratio,
+            self.epsilon
+        )
+
+        scale = tf.sqrt(safe_ratio)
+
+        scale = tf.where(
+            output_intensity > 0.0,
+            scale,
+            tf.zeros_like(scale)
+        )
+
+        return scale
+
     def call(self, inputs):
 
         # ==========================================
@@ -75,147 +103,14 @@ class NonlinearActivation(tf.keras.layers.Layer):
 
         phase_shift = tf.zeros_like(intensity)
 
-        # ==========================================
-        # 3. ReLU
-        # ==========================================
-
-        if self.activation == "relu":
-
-            threshold = self.params.get(
-                "threshold", 0.1
-            )
-
-            output_intensity = tf.nn.relu(
-                intensity - threshold
-            )
-
-            ratio = output_intensity / (
-                intensity + self.epsilon
-            )
-
-            amplitude_scale = tf.sqrt(
-                tf.maximum(ratio, 0.0)
-            )
+        # VO2 专用复数调制系数
+        modulation_complex = None
 
         # ==========================================
-        # 4. Saturable
+        # VO2 复折射率响应
         # ==========================================
 
-        elif self.activation == "saturable":
-
-            saturation = self.params.get(
-                "saturation_intensity", 1.0
-            )
-
-            output_intensity = intensity / (
-                1.0 + intensity / saturation
-            )
-
-            ratio = output_intensity / (
-                intensity + self.epsilon
-            )
-
-            amplitude_scale = tf.sqrt(
-                tf.maximum(ratio, 0.0)
-            )
-
-        # ==========================================
-        # 5. Sigmoid
-        # ==========================================
-
-        elif self.activation == "sigmoid":
-
-            gain = self.params.get("gain", 1.0)
-            threshold = self.params.get("threshold", 0.0)
-
-            output_intensity = tf.math.sigmoid(
-                gain * (intensity - threshold)
-            )
-
-            ratio = output_intensity / (
-                intensity + self.epsilon
-            )
-
-            amplitude_scale = tf.sqrt(
-                tf.maximum(ratio, 0.0)
-            )
-
-        # ==========================================
-        # 6. Tanh
-        # ==========================================
-
-        elif self.activation == "tanh":
-
-            gain = self.params.get("gain", 1.0)
-
-            output_intensity = tf.math.tanh(
-                gain * intensity
-            )
-
-            ratio = output_intensity / (
-                intensity + self.epsilon
-            )
-
-            amplitude_scale = tf.sqrt(
-                tf.maximum(ratio, 0.0)
-            )
-
-        # ==========================================
-        # 7. Softplus
-        # ==========================================
-
-        elif self.activation == "softplus":
-
-            gain = self.params.get("gain", 1.0)
-            threshold = self.params.get("threshold", 0.0)
-
-            output_intensity = tf.nn.softplus(
-                gain * (intensity - threshold)
-            )
-
-            ratio = output_intensity / (
-                intensity + self.epsilon
-            )
-
-            amplitude_scale = tf.sqrt(
-                tf.maximum(ratio, 0.0)
-            )
-
-        # ==========================================
-        # 8. Power
-        # ==========================================
-
-        elif self.activation == "power":
-
-            exponent = self.params.get(
-                "exponent", 2.0
-            )
-
-            output_intensity = tf.pow(
-                intensity, exponent
-            )
-
-            ratio = output_intensity / (
-                intensity + self.epsilon
-            )
-
-            amplitude_scale = tf.sqrt(
-                tf.maximum(ratio, 0.0)
-            )
-
-        # ==========================================
-        # 9. Linear
-        # ==========================================
-
-        elif self.activation == "linear":
-
-            amplitude_scale = tf.ones_like(intensity)
-
-        # ==========================================
-        # 10. VO2 复折射率响应
-        # ==========================================
-
-        elif self.activation == "vo2":
+        if self.activation == "vo2":
 
             wavelength = self.params["wavelength"]
             thickness = self.params["thickness"]
@@ -268,30 +163,144 @@ class NonlinearActivation(tf.keras.layers.Layer):
 
             transmission = tf.exp(optical_phase)
 
-            # 将 VO2 复透射响应分解成振幅和相位
-            amplitude_scale = tf.abs(transmission)
-
-            phase_shift = tf.math.angle(transmission)
+            # 直接保留 VO2 的复数透射系数
+            modulation_complex = transmission
 
         # ==========================================
-        # 11. 自定义函数
+        # 自定义函数
         # ==========================================
 
         elif self.custom_fn is not None:
-
             output_intensity = self.custom_fn(intensity)
 
+            # 保证输出光强非负
             output_intensity = tf.maximum(
                 output_intensity, 0.0
             )
 
-            ratio = output_intensity / (
-                intensity + self.epsilon
+            # 使用安全函数计算振幅比例
+            amplitude_scale = self._intensity_to_amplitude_scale(
+                intensity,
+                output_intensity
+            )
+        # ==========================================
+        # 1. ReLU
+        # ==========================================
+
+        elif self.activation == "relu":
+
+            threshold = self.params.get(
+                "threshold", 0.1
             )
 
-            amplitude_scale = tf.sqrt(
-                tf.maximum(ratio, 0.0)
+            output_intensity = tf.nn.relu(
+                intensity - threshold
             )
+
+            amplitude_scale = self._intensity_to_amplitude_scale(
+                intensity,
+                output_intensity
+            )
+
+        # ==========================================
+        # 2. Saturable
+        # ==========================================
+
+        elif self.activation == "saturable":
+
+            saturation = self.params.get(
+                "saturation_intensity", 1.0
+            )
+
+            output_intensity = intensity / (
+                1.0 + intensity / saturation
+            )
+
+            amplitude_scale = self._intensity_to_amplitude_scale(
+                intensity,
+                output_intensity
+            )
+
+        # ==========================================
+        # 3. Sigmoid
+        # ==========================================
+
+        elif self.activation == "sigmoid":
+
+            gain = self.params.get("gain", 1.0)
+            threshold = self.params.get("threshold", 0.0)
+
+            output_intensity = tf.math.sigmoid(
+                gain * (intensity - threshold)
+            )
+
+            amplitude_scale = self._intensity_to_amplitude_scale(
+                intensity,
+                output_intensity
+            )
+
+        # ==========================================
+        # 4. Tanh
+        # ==========================================
+
+        elif self.activation == "tanh":
+
+            gain = self.params.get("gain", 1.0)
+
+            output_intensity = tf.math.tanh(
+                gain * intensity
+            )
+
+            amplitude_scale = self._intensity_to_amplitude_scale(
+                intensity,
+                output_intensity
+)
+
+        # ==========================================
+        # 5. Softplus
+        # ==========================================
+
+        elif self.activation == "softplus":
+
+            gain = self.params.get("gain", 1.0)
+            threshold = self.params.get("threshold", 0.0)
+
+            output_intensity = tf.nn.softplus(
+                gain * (intensity - threshold)
+            )
+
+            amplitude_scale = self._intensity_to_amplitude_scale(
+                intensity,
+                output_intensity
+            )
+
+        # ==========================================
+        # 6. Power
+        # ==========================================
+
+        elif self.activation == "power":
+
+            exponent = self.params.get(
+                "exponent", 2.0
+            )
+
+            output_intensity = tf.pow(
+                intensity, exponent
+            )
+
+            amplitude_scale = self._intensity_to_amplitude_scale(
+                intensity,
+                output_intensity
+            )
+
+        # ==========================================
+        # 7. Linear
+        # ==========================================
+
+        elif self.activation == "linear":
+
+            amplitude_scale = tf.ones_like(intensity)
+
 
         else:
 
@@ -300,24 +309,40 @@ class NonlinearActivation(tf.keras.layers.Layer):
             )
 
         # ==========================================
-        # 12. 统一复振幅输出接口
+        # 统一复振幅输出接口
         # ==========================================
 
-        # 可选的额外相位偏移
         phase_offset = self.params.get(
-            "phase_offset", 0.0
+            "phase_offset",
+            0.0
         )
 
-        phase_shift = phase_shift + phase_offset
+        if modulation_complex is None:
 
-        # 复数调制因子
-        modulation = tf.complex(
-            amplitude_scale * tf.cos(phase_shift),
-            amplitude_scale * tf.sin(phase_shift)
-        )
+            # 普通激活函数：振幅调制 + 相位调制
+            phase_shift = phase_shift + phase_offset
+
+            modulation_complex = tf.complex(
+                amplitude_scale * tf.cos(phase_shift),
+                amplitude_scale * tf.sin(phase_shift)
+            )
+
+        else:
+
+            # VO2：直接使用复数透射系数
+            # 额外相位偏移通过复指数施加
+            modulation_complex *= tf.exp(
+                tf.complex(
+                    tf.zeros_like(intensity),
+                    tf.ones_like(intensity) * phase_offset
+                )
+            )
 
         # 输出复振幅
-        output_field = inputs * modulation
+        output_field = inputs * tf.cast(
+            modulation_complex,
+            tf.complex64
+        )
 
         return tf.cast(output_field, tf.complex64)
 

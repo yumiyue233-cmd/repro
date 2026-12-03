@@ -97,7 +97,7 @@ USE_NONLINEAR = True
 # 每两个相邻衍射层之间独立设置
 # 配置数量必须等于 NUM_DIFFRACTION_LAYERS - 1
 # relu / sigmoid / tanh / softplus
-# power / saturable / linear
+# power / saturable / linear / VO2
 NONLINEAR_CONFIG = [
     # 衍射层1与衍射层2之间
     {
