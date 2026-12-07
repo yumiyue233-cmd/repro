@@ -1,0 +1,23 @@
+# ==================================
+# VO2 optical constants extraction
+# ==================================
+
+# 波长范围：200~2500 nm
+lambda_nm = linspace(200,2500,1000);
+
+# 转换为频率
+freq = c/(lambda_nm*1e-9);
+
+# 获取不同温度下的复折射率
+nk20 = getindex("VO2-20C",freq);
+nk50 = getindex("VO2-50C",freq);
+nk55 = getindex("VO2-55C",freq);
+nk60 = getindex("VO2-60C",freq);
+nk80 = getindex("VO2-80C",freq);
+
+# 保存数据
+matlabsave("D:/study/D2NN/VO2_20C.mat",lambda_nm,nk20);
+matlabsave("D:/study/D2NN/VO2_50C.mat",lambda_nm,nk50);
+matlabsave("D:/study/D2NN/VO2_55C.mat",lambda_nm,nk55);
+matlabsave("D:/study/D2NN/VO2_60C.mat",lambda_nm,nk60);
+matlabsave("D:/study/D2NN/VO2_80C.mat",lambda_nm,nk80);

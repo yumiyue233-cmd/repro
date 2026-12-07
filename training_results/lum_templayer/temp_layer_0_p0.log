@@ -1,0 +1,43 @@
+All processes are communicating and ready to proceed to simulation...
+CPU threads per process: 16
+GPU streaming multiprocessors(SMs): 46
+Checked out feature at start: 'FDTD_Solutions_engine'
+Checked out HPC license feature: 'FDTD_Solutions_engine'
+Ansys Lumerical 2025 R2 FDTD Solver Version 8.34.4175 (Windows 64bit)
+ expires (month/day/year): 12/31/2035
+using config file: Ansys Licensing set with ANSYSLMD_LICENSE_FILE
+license host: 1055@localhost
+current time: 周一 12月 7 12:19:48 2026
+Running on host: jinxiao
+host available memory (GiB) 19.269
+
+All processes are communicating and ready to proceed to simulation...
+Running fsp file: C:\Program Files\ANSYS Inc\v252\Lumerical\bin\fdtd-engine.exe -gpu -t 16 -remote -shared-solve-license QU5TWVNfTElDRU5TSU5HX0NPTlRFWFRfREFUQT08QU5TWVNfTElDRU5TSU5HX0NPTlRFWFRfREFUQT48REFUQT5QRTlMUlZsZlUwbGFSVDRLTVRJNENqd3ZUMHRGV1Y5VFNWcEZQZ284UlU1RFgxTkpXa1UtQ2pFeU9BbzhMMFZPUTE5VFNWcEZQZ284U1ZaZlUwbGFSVDRLT0FvOEwwbFdYMU5KV2tVLUNqeE5VMGRmVTBsYVJUNEtNVE14Q2p3dlRWTkhYMU5KV2tVLUNqeE5VMGMtQ2xsdGFVMURSbGhHZDBSWmREQkVTamcyUm1VMU9WSktMVWx6TmxkNU5FcFRSVkV0T1Uwd1JsZ3pkSFkwTkdOaE1UbHpWWGxYTlZNM1pXaHpYM2cyZEhOdmMwRkVhVEphU0c4NWJFbE1aRXd4Vkhvd2VtSjZlbEI0YUZGWGFEVmtkeTFxVEhZelMySkVibXhuWHpkdVdXMXBTV05aYm1SaVVWTktaMEl6UVVnMWVrZHRPV2cxVTFsNE9GVXRUVGxCU0ZOclFraHllREJoWW5WWU4wWkhWbEJ0UVhoQ2NHSlpkRUV3ZVZOclYybElSaTAxYzNoSWNIVTNlRTVOTFVwRk1WaHFkblZTV0RKVlowMWpjVUprYW5wRGRURnFhM2R2ZFRselQwOVRYM2wwTm5nNE4xcDJYek5sZFZkWVJtVkNWbmxXY0ROZkxXeHZPWEpIVUVSeGR6UlhNVkYxY1cxNVQycG9kbVZVVERVNVJXWmhlWGRvWm1Zd2RXdElWbGMyYlRkWk9UZFNkSE5JYzIxMFpIUkpaRnBoYVdaSVVYRTBaa2QwUkdKWU9YSkRlbnA0Y25CTmIxSXhkWEJLV1RnMFRsVXpaamt3Uld0elFVZEpkMHg2TWpVS1BDOU5VMGMtQ2c8L0RBVEE+PC9BTlNZU19MSUNFTlNJTkdfQ09OVEVYVF9EQVRBPgpBTlNZU19MSUNFTlNJTkdfV09SS0ZMT1dfU0VTU0lPTj08REFUQT48SUQ+amlueGlhb19NZWNocmV2b18yNTI8L0lEPjwvREFUQT4K D:/study/D2NN/repro/training_results/lum_templayer/temp_layer_0.fsp
+Estimate of memory required: 9.460 GiB
+
+All processes are communicating and ready to proceed to simulation...
+number of processors is 1
+processors are distributed as: 1x1x1
+Minimum memory estimate for GPU:
+  Electromagnetic and auxiliary fields: 2.548 GiB
+  Grid and material coefficients: 1.163 GiB
+  Monitors: 0.021 GiB
+  Sources: 0.002 GiB
+  Total: 3.733 GiB
+GPU device NVIDIA GeForce RTX 5070 Ti Laptop GPU has 12227Mb memory capacity; and 10437Mb is free.
+Maximum memory estimate for GPU:
+  Electromagnetic and auxiliary fields: 2.825 GiB
+  Grid and material coefficients: 2.492 GiB
+  Monitors: 0.021 GiB
+  Sources: 0.002 GiB
+  Total: 5.339 GiB
+Peak CPU memory used by end of initialization: 0.271104 GiB
+Running 3D Simulation
+Starting meshing
+Simulation size in gridpoints: 240 x 240 x 1823
+Refined 0 mesh cells (0.000000%)
+Completed meshing!
+Meshing complete in 13.000000 seconds of CPU time
+24% initialized.
+33% initialized.
+Early termination of simulation by user request
