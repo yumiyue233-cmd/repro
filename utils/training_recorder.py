@@ -197,14 +197,12 @@ def build_nonlinear_gap_records(
 
 def save_training_record(
     model,
+    config,
     history=None,
     test_metrics=None,
     delta_n=None,
     argmax_test_accuracy=None,
-    use_nonlinear=None,
-    nonlinear_config=None,
     geometry=None,
-    save_dir=None
 ):
     """
     保存 D2NN 训练实验记录为 TXT 文件。
@@ -216,26 +214,12 @@ def save_training_record(
         configs.py 中的非线性配置列表。未传入时读取 configs.py。
     """
 
-    from configs import (
-        RESULTS_DIR,
-        BATCH_SIZE,
-        EPOCHS,
-        LEARNING_RATE,
-        KEEP_TRAINING,
-        BUFFER_SIZE,
-        GRID_SIZE,
-        UPSAMPLE_SIZE,
-        WAVELENGTH,
-        PIXEL_PITCH,
-        LAYER_DISTANCE,
-        DETECTOR_DISTANCE,
-        NONLINEAR_DISTANCE,
-        NUM_DIFFRACTION_LAYERS,
-        MATERIAL_REFRACTIVE_INDEX,
-        AIR_REFRACTIVE_INDEX,
-        USE_NONLINEAR,
-        NONLINEAR_CONFIG,
-    )
+    use_nonlinear = config.USE_NONLINEAR
+    nonlinear_config = config.NONLINEAR_CONFIG
+
+    save_dir = config.RESULTS_DIR
+
+    os.makedirs(save_dir, exist_ok=True)
 
     # 未显式传参时，使用当前 configs.py 配置。
     if use_nonlinear is None:

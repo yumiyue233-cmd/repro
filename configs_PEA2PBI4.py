@@ -31,7 +31,7 @@ KEEP_TRAINING = False          # True：从已有权重加载后继续训练
 LEARNING_RATE = 0.001
 
 UPSAMPLE_SIZE = 100             # 输入图像上采样尺寸
-GRID_SIZE = 200                 # 衍射计算网格：56x56（沿用原代码实际尺寸）
+GRID_SIZE = 200                 # 衍射计算网格：
 WAVELENGTH = 520e-9           # 波长，单位 m；0.75 mm，属于毫米波范围
 PIXEL_PITCH = 1e-6           # 网格采样间距，单位 m
 LAYER_DISTANCE = 100e-6          # 两相位层之间的传播距离，单位 m
@@ -135,10 +135,8 @@ NONLINEAR_CONFIG = [
     # 衍射层1与衍射层2之间
     {
         "enabled": True,
-        "activation": "relu",
-        "params": {
-            "threshold": 0.2
-        }
+        "activation": "pea2pbi4",
+        "params": PEA2PBI4_CONFIG.copy()
     }
 
     for _ in range(NUM_DIFFRACTION_LAYERS - 1)

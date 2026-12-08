@@ -3,31 +3,20 @@
 import numpy as np
 import tensorflow as tf
 
-from configs import (
-    DATA_DIR,
-    UPSAMPLE_SIZE,
-    GRID_SIZE,
-    BUFFER_SIZE,
-    BATCH_SIZE,
-    INPUT_ENCODING,
-    INPUT_BASE_PHASE,
-    INPUT_PHASE_SCALE,
-    INPUT_INTENSITY_SCALE,
-)
-
 from .mnist_reader import load_mnist
 
 
-def load_dataset():
+def load_dataset(data_dir):
+
     """读取训练集和测试集。"""
 
     train_images, train_labels = load_mnist(
-        path=DATA_DIR,
+        path=data_dir,
         kind="train"
     )
 
     test_images, test_labels = load_mnist(
-        path=DATA_DIR,
+        path=data_dir,
         kind="t10k"
     )
 
@@ -47,14 +36,19 @@ def load_dataset():
         np.int32
     ).reshape(-1)
 
-    return train_images, train_labels, test_images, test_labels
+    return (
+        train_images,
+        train_labels,
+        test_images,
+        test_labels
+    )
 
 
-def load_test_dataset():
+def load_test_dataset(data_dir):
     """只读取测试集，不加载训练集。"""
 
     test_images, test_labels = load_mnist(
-        path=DATA_DIR,
+        path=data_dir,
         kind="t10k"
     )
 
@@ -155,36 +149,43 @@ def encode_input_field(
 
     return tf.cast(field, tf.complex64)
 
-def preprocess_image(image):
-    """将单张灰度图转换成复数光场。"""
+
+def preprocess_image(image, config):
+    """
+    将单张灰度图转换为指定配置的复数光场。
+    """
 
     image = tf.cast(image, tf.float32)
 
+    # 28x28 -> 100x100
     image = tf.image.resize(
         image,
-        [UPSAMPLE_SIZE, UPSAMPLE_SIZE],
+        [config.UPSAMPLE_SIZE, config.UPSAMPLE_SIZE],
         method="nearest"
     )
 
+    # 归一化至 [0, 1]
+    image = image / 255.0
 
-    image = tf.cast(image, tf.float32) / 255.0
     image = tf.squeeze(image, axis=-1)
 
-    # 根据配置选择输入光场编码方式
+    # 根据配置编码为复数光场
     field = encode_input_field(
         image=image,
-        encoding=INPUT_ENCODING,
-        base_phase=INPUT_BASE_PHASE,
-        phase_scale=INPUT_PHASE_SCALE,
-        intensity_scale=INPUT_INTENSITY_SCALE,
+        encoding=config.INPUT_ENCODING,
+        base_phase=config.INPUT_BASE_PHASE,
+        phase_scale=config.INPUT_PHASE_SCALE,
+        intensity_scale=config.INPUT_INTENSITY_SCALE,
     )
 
-    if GRID_SIZE < UPSAMPLE_SIZE:
+    # 检查网格大小
+    if config.GRID_SIZE < config.UPSAMPLE_SIZE:
         raise ValueError(
-            "GRID_SIZE 必须大于或等于 UPSAMPLE_SIZE。"
+            "GRID_SIZE 必须大于或等于 UPSAMPLE_SIZE"
         )
 
-    total_pad = GRID_SIZE - UPSAMPLE_SIZE
+    total_pad = config.GRID_SIZE - config.UPSAMPLE_SIZE
+
     pad_before = total_pad // 2
     pad_after = total_pad - pad_before
 
@@ -204,10 +205,13 @@ def preprocess_image(image):
     return tf.cast(field, tf.complex64)
 
 
-def preprocess(image, label):
-    """图像预处理，并将标签转换为 one-hot。"""
 
-    field = preprocess_image(image)
+def preprocess(image, label, config):
+
+    field = preprocess_image(
+        image,
+        config
+    )
 
     label = tf.one_hot(
         tf.cast(label, tf.int32),
@@ -217,22 +221,43 @@ def preprocess(image, label):
     return field, label
 
 
-def build_dataset(images, labels, training=False):
-    """构建 TensorFlow 数据集。"""
+
+def build_dataset(
+    images,
+    labels,
+    config,
+    training=False,
+    seed=42
+):
+    """根据传入配置构建 TensorFlow 数据集。"""
 
     dataset = tf.data.Dataset.from_tensor_slices(
         (images, labels)
     )
 
     dataset = dataset.map(
-        preprocess,
+        lambda image, label: preprocess(
+            image,
+            label,
+            config
+        ),
         num_parallel_calls=tf.data.AUTOTUNE
     )
 
     if training:
-        dataset = dataset.shuffle(BUFFER_SIZE)
 
-    dataset = dataset.batch(BATCH_SIZE)
-    dataset = dataset.prefetch(tf.data.AUTOTUNE)
+        dataset = dataset.shuffle(
+            buffer_size=config.BUFFER_SIZE,
+            seed=seed,
+            reshuffle_each_iteration=True
+        )
+
+    dataset = dataset.batch(
+        config.BATCH_SIZE
+    )
+
+    dataset = dataset.prefetch(
+        tf.data.AUTOTUNE
+    )
 
     return dataset
