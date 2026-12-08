@@ -99,6 +99,12 @@ def extract_nonlinear_layers(model, nonlinear_config=None):
                 layer, "activation", None
             ),
 
+            "material": (
+                getattr(layer, "params", {}).get("material")
+                if getattr(layer, "activation", None) == "pea2pbi4"
+                else None
+            ),
+
             "params": _to_jsonable(
                 getattr(layer, "params", {})
             ),

@@ -91,13 +91,43 @@ VO2_CONFIG = {
     "phase_offset": 0.0,
 }
 
+# PEA2PbI4 材料参数  "params": PEA2PBI4_CONFIG.copy()
+
+PEA2PBI4_CONFIG = {
+
+    # 材料信息
+    "material": "PEA2PbI4",
+
+    # 实验样品参数
+    "thickness_nm": 127.8,
+    "wavelength_nm": 520.0,
+
+    # Figure 2(f) 拟合参数
+    "delta_T_NL": 0.458339,
+    "I_char_GW_cm2": 1.276821,
+    "T_ns": 0.391735,
+
+    # 网络内部 |E|^2 转换为物理光强的比例
+    # 单位：GW/cm^2 / 网络内部光强单位
+    #
+    # 注意：1.0 目前只是数值测试占位值，
+    # 不是已经测定的实验标定值。
+    "intensity_scale_GW_cm2_per_unit": 1.0,
+
+    # 拟合信息，仅用于实验记录
+    "fit_R2": 0.99929699,
+    "fit_RMSE": 0.00324011,
+
+    "data_source": "Figure 2(f)",
+}
+
 # 全局非线性层总开关
 USE_NONLINEAR = True
 
 # 每两个相邻衍射层之间独立设置
 # 配置数量必须等于 NUM_DIFFRACTION_LAYERS - 1
 # relu / sigmoid / tanh / softplus
-# power / saturable / linear / VO2
+# power / saturable / linear / VO2 / pea2pbi4
 NONLINEAR_CONFIG = [
     # 衍射层1与衍射层2之间
     {
@@ -122,7 +152,7 @@ NONLINEAR_CONFIG = [
     # 45
     {
         "enabled": True,
-        "activation": "sigmoid",
+        "activation": None,
         "params": {}
     },
 

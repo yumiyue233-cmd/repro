@@ -15,6 +15,7 @@
 6. power      : 幂律响应
 7. linear     : 线性响应
 8. vo2        : VO2 复折射率调制
+9. pea2pbi4   : PEA2PbI4 实验饱和吸收模型
 
 统一形式：
 U_out = U_in * G(I)
@@ -25,6 +26,9 @@ G(I) = amplitude_scale * exp(i * phase_shift)
 import tensorflow as tf
 import numpy as np
 
+from material.PEA2PbI4_saturable_absorption import (
+    transmission_from_intensity,
+)
 
 @tf.keras.utils.register_keras_serializable(package="D2NN")
 class NonlinearActivation(tf.keras.layers.Layer):
@@ -165,6 +169,81 @@ class NonlinearActivation(tf.keras.layers.Layer):
 
             # 直接保留 VO2 的复数透射系数
             modulation_complex = transmission
+
+
+        # ==========================================
+        # PEA2PbI4 实验饱和吸收模型
+        # ==========================================
+
+        elif self.activation == "pea2pbi4":
+
+            # --------------------------------------
+            # 1. 获取材料参数
+            # --------------------------------------
+
+            intensity_scale = self.params.get(
+                "intensity_scale_GW_cm2_per_unit",
+                None
+            )
+
+            if intensity_scale is None:
+                raise ValueError(
+                    "PEA2PbI4 必须设置 "
+                    "intensity_scale_GW_cm2_per_unit，"
+                    "用于将网络内部相对光强转换为 GW/cm^2"
+                )
+
+            if intensity_scale <= 0:
+                raise ValueError(
+                    "intensity_scale_GW_cm2_per_unit 必须大于 0"
+                )
+
+            delta_T_NL = self.params.get(
+                "delta_T_NL", 0.458339
+            )
+
+            I_char_GW_cm2 = self.params.get(
+                "I_char_GW_cm2", 1.276821
+            )
+
+            T_ns = self.params.get(
+                "T_ns", 0.391735
+            )
+
+            # --------------------------------------
+            # 2. 网络相对光强 -> 物理光强
+            # --------------------------------------
+
+            intensity_physical = (
+                intensity * intensity_scale
+            )
+
+            # --------------------------------------
+            # 3. 根据实验模型计算强度透射率
+            #
+            # T(I) = 1
+            #      - delta_T_NL * exp(-I/I_char)
+            #      - T_ns
+            # --------------------------------------
+
+            transmission = transmission_from_intensity(
+                intensity=intensity_physical,
+                delta_T_NL=delta_T_NL,
+                I_char_GW_cm2=I_char_GW_cm2,
+                T_ns=T_ns,
+            )
+
+            # --------------------------------------
+            # 4. 强度透射率 -> 振幅透射系数
+            #
+            # I_out = I_in * T
+            # E_out = E_in * sqrt(T)
+            # --------------------------------------
+
+            amplitude_scale = tf.sqrt(
+                tf.maximum(transmission, 0.0)
+            )
+
 
         # ==========================================
         # 自定义函数
