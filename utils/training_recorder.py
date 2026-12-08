@@ -227,7 +227,21 @@ def save_training_record(
     ]
 
     try:
-        trainable_params = int(model.count_params())
+        total_params = int(model.count_params())
+
+        trainable_params = int(
+            sum(
+                np.prod(weight.shape)
+                for weight in model.trainable_weights
+            )
+        )
+
+        non_trainable_params = (
+                total_params - trainable_params
+        )
+
+
+
     except Exception:
         trainable_params = int(sum(
             np.prod(tuple(weight.shape))
@@ -250,7 +264,11 @@ def save_training_record(
             "layer_types": [
                 layer.__class__.__name__ for layer in model.layers
             ],
-            "parameter_count": trainable_params,
+            "parameter_count": {
+            "total": total_params,
+            "trainable": trainable_params,
+            "non_trainable": non_trainable_params,
+            },
         },
         "config": _collect_config_parameters(config),
         "optical_geometry": _to_jsonable(geometry),

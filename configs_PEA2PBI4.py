@@ -32,7 +32,7 @@ LEARNING_RATE = 0.001
 
 UPSAMPLE_SIZE = 100             # 输入图像上采样尺寸
 GRID_SIZE = 200                 # 衍射计算网格：
-WAVELENGTH = 520e-9           # 波长，单位 m；0.75 mm，属于毫米波范围
+WAVELENGTH = 520e-9           # 波长，单位 m；520 nm
 PIXEL_PITCH = 1e-6           # 网格采样间距，单位 m
 LAYER_DISTANCE = 100e-6          # 两相位层之间的传播距离，单位 m
 DETECTOR_DISTANCE = 100e-6       # 相位层到探测器的传播距离，单位 m
@@ -92,6 +92,9 @@ VO2_CONFIG = {
 }
 
 # PEA2PbI4 材料参数  "params": PEA2PBI4_CONFIG.copy()
+PEA_REFERENCE_INTENSITY = 1.276821  # 饱和光强
+PEA_INPUT_INTENSITY_RATIO = 16.0    # 16 倍参考强度
+
 
 PEA2PBI4_CONFIG = {
 
@@ -107,14 +110,13 @@ PEA2PBI4_CONFIG = {
     "T_ns": 0.391735,
 
     # 当前仿真采用 I_char 作为参考强度
-    "reference_intensity_GW_cm2": 1.276821,
+    "reference_intensity_GW_cm2": PEA_REFERENCE_INTENSITY,
 
-    # 论文十分类任务：16 倍参考强度
-    "input_intensity_ratio": 16.0,
+    "input_intensity_ratio": PEA_INPUT_INTENSITY_RATIO,
 
     # 网络内部 |E|^2 到物理强度的转换系数
     "intensity_scale_GW_cm2_per_unit":
-        16.0 * 1.276821,
+        PEA_INPUT_INTENSITY_RATIO * PEA_REFERENCE_INTENSITY,
 
     # 拟合质量
     "fit_R2": 0.99929699,
