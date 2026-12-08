@@ -1,0 +1,22 @@
+PEA2PbI4 nonlinear transmittance fitting
+Thickness: 127.8 nm
+Wavelength: 520 nm
+
+Model:
+T(I) = 1 - DeltaT_NL * exp(-I/I_char) - T_ns
+
+Delta_T_NL = 0.45833913
+Delta_T_NL_std = 0.00315718
+
+I_char = 1.27682096 GW/cm^2
+I_char_std = 0.02510742
+
+T_ns = 0.39173506
+T_ns_std = 0.00378688
+
+T_zero = 0.14992581
+T_infinity = 0.60826494
+
+R_squared = 0.99929699
+RMSE = 0.00324011
+MAE = 0.00210907
