@@ -72,7 +72,7 @@ def validate_config(config):
     """在创建大型模型前检查关键配置。"""
     required = [
         "DATA_DIR", "RESULTS_DIR", "GRID_SIZE", "UPSAMPLE_SIZE",
-        "WAVELENGTH", "PIXEL_PITCH", "LAYER_DISTANCE",
+        "WAVELENGTH", "PIXEL_PITCH", "INPUT_TO_FIRST_LAYER_DISTANCE", "LAYER_DISTANCE",
         "DETECTOR_DISTANCE", "NONLINEAR_DISTANCE",
         "NUM_DIFFRACTION_LAYERS", "USE_NONLINEAR",
         "NONLINEAR_CONFIG", "DETECTOR_REGIONS_BASE500",
@@ -98,8 +98,12 @@ def validate_config(config):
         raise ValueError("BATCH_SIZE 和 EPOCHS 必须为正数。")
     if config.WAVELENGTH <= 0 or config.PIXEL_PITCH <= 0:
         raise ValueError("WAVELENGTH 和 PIXEL_PITCH 必须为正数。")
-    if config.LAYER_DISTANCE < 0 or config.DETECTOR_DISTANCE < 0:
-        raise ValueError("传播距离不能为负数。")
+    if config.INPUT_TO_FIRST_LAYER_DISTANCE < 0:
+        raise ValueError("INPUT_TO_FIRST_LAYER_DISTANCE 不能为负数。")
+    if config.LAYER_DISTANCE < 0:
+        raise ValueError("LAYER_DISTANCE 不能为负数。")
+    if config.DETECTOR_DISTANCE < 0:
+        raise ValueError("DETECTOR_DISTANCE 不能为负数。")
 
     expected_gaps = config.NUM_DIFFRACTION_LAYERS - 1
     if len(config.NONLINEAR_CONFIG) != expected_gaps:
@@ -264,6 +268,7 @@ def main():
     # --------------------------------------------------------
     geometry = calculate_propagation_geometry(
         num_diffraction_layers=CFG.NUM_DIFFRACTION_LAYERS,
+        input_to_first_layer_distance=CFG.INPUT_TO_FIRST_LAYER_DISTANCE,
         layer_distance=CFG.LAYER_DISTANCE,
         detector_distance=CFG.DETECTOR_DISTANCE,
         use_nonlinear=CFG.USE_NONLINEAR,

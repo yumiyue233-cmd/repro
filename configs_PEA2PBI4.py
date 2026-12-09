@@ -30,12 +30,14 @@ UPSAMPLE_SIZE = 100             # 输入图像上采样尺寸
 GRID_SIZE = 200                 # 衍射计算网格：
 WAVELENGTH = 520e-9           # 波长，单位 m；520 nm
 PIXEL_PITCH = 1e-6           # 网格采样间距，单位 m
-LAYER_DISTANCE = 100e-6          # 两相位层之间的传播距离，单位 m
-DETECTOR_DISTANCE = 100e-6       # 相位层到探测器的传播距离，单位 m
-NONLINEAR_DISTANCE = 0.0       # 非线性层前的额外自由空间传播距离，单位：m，默认不增加传播距离
 NUM_DIFFRACTION_LAYERS = 10     # 衍射层数量
 MATERIAL_REFRACTIVE_INDEX = 1.7227  # 材料折射率
 AIR_REFRACTIVE_INDEX = 1.0003   # 空气折射率
+# ==================== 光场传播距离配置 ====================
+INPUT_TO_FIRST_LAYER_DISTANCE = 100e-6  # 单位：m   输入图像所在平面 -> 第一个衍射层
+LAYER_DISTANCE = 100e-6  # 单位：m  相邻衍射层之间的传播距离
+DETECTOR_DISTANCE = 100e-6  # 单位：m   最后一个衍射层 -> 探测器
+NONLINEAR_DISTANCE = 0.0  # 单位：m     衍射层 -> 非线性层之前的额外传播距离
 
 # ==================== 输入光场编码配置 ====================
 

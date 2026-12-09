@@ -59,12 +59,26 @@ def build_d2nn(config):
 
     for i in range(config.NUM_DIFFRACTION_LAYERS):
 
-        # 1. 衍射层
+        # ==========================================
+        # 1. 确定当前衍射层之前的传播距离
+        # ==========================================
+        if i == 0:
+            # 输入光场 -> 第一个衍射层
+            propagation_distance = (
+                config.INPUT_TO_FIRST_LAYER_DISTANCE
+            )
+        else:
+            # 前一个衍射层 -> 当前衍射层
+            propagation_distance = config.LAYER_DISTANCE
+
+        # ==========================================
+        # 2. 衍射层
+        # ==========================================
         x = DiffractionLayer(
             config.GRID_SIZE,
             config.PIXEL_PITCH,
             config.WAVELENGTH,
-            config.LAYER_DISTANCE,
+            propagation_distance,
             name=f"diffraction_layer_{i + 1}"
         )(x)
 
