@@ -29,6 +29,14 @@ import tensorflow as tf
 # ==========================================================
 # 1. 配置
 # ==========================================================
+# ==================== 配置选择 ====================
+
+# 在这里选择要使用的配置模块
+CONFIG_NAME = "configs_PEA2PBI4"
+
+# 可选：
+# CONFIG_NAME = "configs"
+# CONFIG_NAME = "configs_VO2"
 
 # 是否随机抽取逐张查看的样本
 RANDOM_SAMPLE = False
@@ -311,26 +319,18 @@ def main():
     # 8.1 读取命令行配置
     # ------------------------------------------------------
 
-    parser = argparse.ArgumentParser(
-        description="D2NN 训练后样本查看工具"
-    )
+    # ==================== 加载配置 ====================
 
-    parser.add_argument(
-        "--config",
-        type=str,
-        default="configs",
-        help="配置模块名称，默认 configs"
-    )
-
-    args = parser.parse_args()
-
-    CFG = load_config(args.config)
-
+    CFG = load_config(CONFIG_NAME)
     validate_config(CFG)
+
+    print(f"\n当前使用配置：{CONFIG_NAME}")
+    print(f"权重文件：{CFG.WEIGHTS_PATH}")
+    print(f"结果保存目录：{CFG.VIEW_RESULTS_DIR}")
 
     print("\n========== D2NN 训练后样本查看工具 ==========")
 
-    print("当前配置模块：", args.config)
+    print("当前配置模块：", CONFIG_NAME)
     print("网格尺寸：", CFG.GRID_SIZE)
     print("上采样尺寸：", CFG.UPSAMPLE_SIZE)
     print("衍射层数量：", CFG.NUM_DIFFRACTION_LAYERS)
@@ -872,7 +872,7 @@ def main():
         print("\n结果保存目录：")
         print(CFG.VIEW_RESULTS_DIR)
 
-    print("\n本次查看使用的配置：", args.config)
+    print("\n本次查看使用的配置：", CONFIG_NAME)
 
 
 # ==========================================================

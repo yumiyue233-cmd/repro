@@ -52,25 +52,6 @@ from utils import (
 RANDOM_SEED = int(getattr(CFG, "RANDOM_SEED", 42))
 VALIDATION_SIZE = int(getattr(CFG, "VALIDATION_SIZE", 5000))
 
-# 使用独立文件名，避免覆盖旧 ReLU / VO2 网络的权重。
-WEIGHTS_PATH = os.path.join(
-    CFG.RESULTS_DIR,
-    "D2NN_PEA2PbI4_520nm.weights.h5"
-)
-
-HISTORY_FIGURE_PATH = os.path.join(
-    CFG.RESULTS_DIR, "PEA2PbI4_training_history.png"
-)
-CONFUSION_MATRIX_PATH = os.path.join(
-    CFG.RESULTS_DIR, "PEA2PbI4_confusion_matrix.png"
-)
-DETECTOR_LAYOUT_PATH = os.path.join(
-    CFG.RESULTS_DIR, "PEA2PbI4_detector_layout.png"
-)
-LAYER_DIAGNOSTICS_PATH = os.path.join(
-    CFG.RESULTS_DIR, "PEA2PbI4_layer_diagnostics.png"
-)
-
 # 第一次训练建议先 False。200×200、10 个衍射层的中间层可视化较占内存。
 RUN_LAYER_DIAGNOSTICS = False
 
