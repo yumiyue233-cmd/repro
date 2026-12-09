@@ -186,7 +186,7 @@ def main():
     print(f"epochs：{CFG.EPOCHS}")
     print(f"学习率：{CFG.LEARNING_RATE}")
     print(f"非线性总开关：{CFG.USE_NONLINEAR}")
-    print(f"权重文件：{WEIGHTS_PATH}")
+    print(f"权重文件：{CFG.WEIGHTS_PATH}")
 
     # --------------------------------------------------------
     # 1. 读取数据并划分 train / validation / test
@@ -329,7 +329,7 @@ def main():
         print("已加载已有 PEA2PbI4 权重，继续训练。")
 
     checkpoint = tf.keras.callbacks.ModelCheckpoint(
-        filepath=WEIGHTS_PATH,
+        filepath=CFG.WEIGHTS_PATH,
         save_weights_only=True,
         save_freq="epoch",
         monitor="val_loss",
@@ -352,13 +352,13 @@ def main():
     )
 
     # 重新加载验证集 val_loss 最优权重，再进行一次最终测试。
-    if os.path.isfile(WEIGHTS_PATH):
-        model.load_weights(WEIGHTS_PATH)
+    if os.path.isfile(CFG.WEIGHTS_PATH):
+        model.load_weights(CFG.WEIGHTS_PATH)
         print("已恢复验证集 loss 最优权重。")
 
     plot_training_history(
         history=history,
-        save_path=HISTORY_FIGURE_PATH,
+        save_path=CFG.HISTORY_FIGURE_PATH,
         show=True,
     )
 
@@ -383,7 +383,7 @@ def main():
         true_labels=true_labels,
         predicted_labels=predicted_labels,
         class_names=CLASS_NAMES,
-        save_path=CONFUSION_MATRIX_PATH,
+        save_path=CFG.CONFUSION_MATRIX_PATH,
         show=True,
     )
     print("混淆矩阵准确率：", confusion_accuracy)
@@ -398,7 +398,7 @@ def main():
     plot_detector_layout(
         grid_size=CFG.GRID_SIZE,
         detector_regions=detector_regions,
-        save_path=DETECTOR_LAYOUT_PATH,
+        save_path=CFG.DETECTOR_LAYOUT_PATH,
         show=True,
     )
 
@@ -481,13 +481,13 @@ def main():
             "validation_samples": len(val_images),
             "test_samples": len(test_images),
             "random_seed": RANDOM_SEED,
-            "weights_path": WEIGHTS_PATH,
+            "weights_path": CFG.WEIGHTS_PATH,
             "validation_size": VALIDATION_SIZE,
         },
     )
 
     print("\n========== PEA2PbI4 实验完成 ==========")
-    print("权重：", WEIGHTS_PATH)
+    print("权重：", CFG.WEIGHTS_PATH)
     print("实验记录：", record_path)
     print("高度图：", CFG.HEIGHT_MAP_PATH)
     print("灰度高度图目录：", CFG.GRAY_IMAGE_DIR)

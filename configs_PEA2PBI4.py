@@ -95,7 +95,7 @@ PEA2PBI4_CONFIG = {
 
 
 # 全局非线性层总开关
-USE_NONLINEAR = True
+USE_NONLINEAR = False
 
 # 每两个相邻衍射层之间独立设置
 # 配置数量必须等于 NUM_DIFFRACTION_LAYERS - 1
