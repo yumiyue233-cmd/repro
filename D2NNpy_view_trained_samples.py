@@ -448,6 +448,37 @@ def main():
 
     model.summary()
 
+    print("\n========== 配置与模型检查 ==========")
+
+    print("当前配置模块：", CFG.__name__)
+    print("配置衍射层数量：", CFG.NUM_DIFFRACTION_LAYERS)
+    print("全局非线性开关：", CFG.USE_NONLINEAR)
+    print("非线性配置数量：", len(CFG.NONLINEAR_CONFIG))
+
+    print("\n========== 实际模型结构 ==========")
+
+    diffraction_count = 0
+    nonlinear_count = 0
+
+    for layer in model.layers:
+        if layer.name.startswith("diffraction_layer_"):
+            diffraction_count += 1
+            print("[衍射层]", layer.name)
+
+        elif layer.name.startswith("nonlinear_layer_"):
+            nonlinear_count += 1
+            print("[非线性层]", layer.name)
+
+        elif layer.name.startswith("propagation_to_nonlinear_"):
+            print("[非线性前传播]", layer.name)
+
+        elif layer.name == "propagation_to_detector":
+            print("[探测器前传播]", layer.name)
+
+    print("\n配置衍射层数量：", CFG.NUM_DIFFRACTION_LAYERS)
+    print("实际衍射层数量：", diffraction_count)
+    print("实际非线性层数量：", nonlinear_count)
+
     # ------------------------------------------------------
     # 8.8 加载训练权重
     # ------------------------------------------------------

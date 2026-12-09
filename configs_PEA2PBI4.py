@@ -3,25 +3,21 @@ import numpy as np
 
 """--------------------- 路径依赖项 ------------------------"""
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-# 数据路径
+# ==================== 数据路径 ====================
 TEST_DIR = os.path.join(ROOT_DIR, "test")
 DATA_DIR = os.path.join(ROOT_DIR, "data", "fashion")
-# 结果路径
-RESULTS_DIR = os.path.join(ROOT_DIR, "PEA2PbI4_520nm_training_results")
-WEIGHTS_PATH = os.path.join(RESULTS_DIR, "D2NN_phase_only.weights.h5")
-HEIGHT_MAP_PATH = os.path.join(RESULTS_DIR, "height_map.npy")
-GRAY_IMAGE_DIR = os.path.join(RESULTS_DIR, "gray_height_maps")
-CONFUSION_MATRIX_PATH = os.path.join(RESULTS_DIR, "confusion_matrix.png")
-LAYER_VIEWER_PATH = os.path.join(RESULTS_DIR, "layer_viewer.png")
-VIEW_RESULTS_DIR = os.path.join(RESULTS_DIR, "sample_layer_views")
-# Lum结果路径
-LUM_TEMPLAYER_PATH = os.path.join(RESULTS_DIR, "lum_templayer")
-FILTER_HEIGHT_MAP_PATH = os.path.join(RESULTS_DIR, "filter_height_map.npy")
-BASE_FSP_PATH = os.path.join(ROOT_DIR, "D2NN_Simulation.fsp")
-TEMP_FILE_PATTERN = os.path.join(LUM_TEMPLAYER_PATH, "temp_layer_{}.fsp")
-FINAL_FSP = os.path.join(ROOT_DIR, "D2NN_Simulation.fsp")
-
-LUMAPIPATH = (r"C:\Program Files\ANSYS Inc\v252\Lumerical\api\python\lumapi.py")
+# ==================== 训练结果目录 ====================
+RESULTS_DIR = os.path.join(ROOT_DIR,"PEA2PbI4_520nm_training_results")
+# ==================== 训练结果文件 ====================
+WEIGHTS_PATH = os.path.join(RESULTS_DIR,"D2NN_PEA2PbI4_520nm.weights.h5")   # 模型权重
+HEIGHT_MAP_PATH = os.path.join(RESULTS_DIR,"PEA2PbI4_height_map.npy")   # 高度图数据
+GRAY_IMAGE_DIR = os.path.join(RESULTS_DIR,"PEA2PbI4_gray_height_maps")  # 灰度高度图目录
+HISTORY_FIGURE_PATH = os.path.join(RESULTS_DIR,"PEA2PbI4_training_history.png") # 训练历史曲线
+CONFUSION_MATRIX_PATH = os.path.join(RESULTS_DIR,"PEA2PbI4_confusion_matrix.png")   # 混淆矩阵
+LAYER_DIAGNOSTICS_PATH = os.path.join(RESULTS_DIR,"PEA2PbI4_layer_diagnostics.png") # 网络层诊断图
+LAYER_VIEWER_PATH = os.path.join(RESULTS_DIR,"PEA2PbI4_layer_viewer_before_training.png")   # 训练前网络层查看图
+DETECTOR_LAYOUT_PATH = os.path.join(RESULTS_DIR,"PEA2PbI4_detector_layout.png") # 探测器布局图
+VIEW_RESULTS_DIR = os.path.join(RESULTS_DIR,"PEA2PbI4_sample_layer_views")  # 训练后样本查看结果目录
 
 """--------------------- 神经网络项 ------------------------"""
 BUFFER_SIZE = 1000             # shuffle 缓冲区

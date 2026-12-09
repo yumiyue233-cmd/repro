@@ -1,441 +1,299 @@
 # -*- coding: utf-8 -*-
-"""
-
-1. Fashion-MNIST 灰度图 -> 单位振幅复数相位光场；
-2. 两个可训练的相位调制层，层间采用角谱法传播；
-3. 最后一段自由空间传播；
-4. 10 个探测区域的平均光强作为分类输出；
-5. 训练、保存/加载权重，并将相位转换为相对高度图。
-
-"""
-
+"""旧版 D2NN 非线性训练入口，适配当前模块化网络接口。"""
 import os
 import numpy as np
 import tensorflow as tf
 import matplotlib.pyplot as plt
-from PIL import Image
-import datetime
-from matplotlib.patches import Rectangle
 
-#  MNIST 读取器、保存工具、光强查看器
-from utils import (
-    save_training_record,
-    load_dataset,
-    preprocess_image,
-    build_dataset,
-    phase_to_height,
-    save_height_map,
-    extract_phase_maps,
-    export_height_maps_as_images,
-    calculate_propagation_geometry,
-    print_propagation_geometry,
-    view_d2nn_layers,
-    plot_training_history,
-    plot_confusion_matrix,
-    plot_random_test_results,
-    plot_detector_layout,
-)
-# 角谱传波工具、非线性激活函数、网络结构(已在model中完成，只导入探测器区域数据)
-from layers import (
-    scaled_detector_regions
-)
-# 神经网络模型
+import configs as CFG
 from D2NNpy_model import build_d2nn
-
-from configs import (
-    # 路径项
-    DATA_DIR,
-    RESULTS_DIR,
-    WEIGHTS_PATH,
-    HEIGHT_MAP_PATH,
-    GRAY_IMAGE_DIR,
-    CONFUSION_MATRIX_PATH,
-    # 光学参数项
-    UPSAMPLE_SIZE,
-    GRID_SIZE,
-    NUM_DIFFRACTION_LAYERS,
-    PIXEL_PITCH,
-    WAVELENGTH,
-    LAYER_DISTANCE,
-    DETECTOR_DISTANCE,
-    NONLINEAR_DISTANCE,
-    MATERIAL_REFRACTIVE_INDEX,
-    AIR_REFRACTIVE_INDEX,
-    # 神经网络参数项
-    BUFFER_SIZE,
-    BATCH_SIZE,
-    EPOCHS,
-    KEEP_TRAINING,
-    LEARNING_RATE,
-    USE_NONLINEAR,
-    NONLINEAR_CONFIG,
-    # 探测器定义
-    DETECTOR_REGIONS_BASE500
+from layers import scaled_detector_regions
+from utils import (
+    load_dataset, build_dataset, phase_to_height, save_height_map,
+    extract_phase_maps, export_height_maps_as_images,
+    calculate_propagation_geometry, print_propagation_geometry,
+    view_d2nn_layers, plot_training_history, plot_confusion_matrix,
+    plot_detector_layout, save_training_record,
 )
 
-# --------------------------- 1. 配置参数 ---------------------------
+SEED = int(getattr(CFG, "RANDOM_SEED", 42))
+VALIDATION_SIZE = int(getattr(CFG, "VALIDATION_SIZE", 5000))
+RUN_LAYER_DIAGNOSTICS = bool(getattr(CFG, "RUN_LAYER_DIAGNOSTICS", True))
+USE_EXPONENTIAL_DECAY = bool(getattr(CFG, "USE_EXPONENTIAL_DECAY", True))
+LR_DECAY_STEPS = int(getattr(CFG, "LR_DECAY_STEPS", 100000))
+LR_DECAY_RATE = float(getattr(CFG, "LR_DECAY_RATE", 0.96))
 
-os.makedirs(RESULTS_DIR, exist_ok=True)
-
-# --------------------------- 2. 从本地读取 MNIST/Fashion-MNIST 文件 ---------------------------
-# 读取数据
-train_images, train_labels, test_images, test_labels = load_dataset()
-
-# 构建训练集
-train_dataset = build_dataset(
-    train_images,
-    train_labels,
-    training=True
-)
-
-# 构建测试集
-test_dataset = build_dataset(
-    test_images,
-    test_labels,
-    training=False
-)
-
-# 检查预处理输出尺寸和 dtype。
-example_fields, example_labels = next(iter(test_dataset.take(1)))
-print("输入光场 batch shape:", example_fields.shape)
-print("输入光场 dtype:", example_fields.dtype)
-print("标签 batch shape:", example_labels.shape)
+CLASS_NAMES = [
+    "T-shirt/top", "Trouser", "Pullover", "Dress", "Coat",
+    "Sandal", "Shirt", "Sneaker", "Bag", "Ankle boot"
+]
+WEIGHTS_PATH = CFG.WEIGHTS_PATH
+HISTORY_PATH = os.path.join(CFG.RESULTS_DIR, "training_history.png")
+CONFUSION_PATH = CFG.CONFUSION_MATRIX_PATH
+DETECTOR_LAYOUT_PATH = os.path.join(CFG.RESULTS_DIR, "detector_layout.png")
+LAYER_VIEW_PATH = CFG.LAYER_VIEWER_PATH
 
 
-# --------------------------- 3. 角谱传播工具 ---------------------------
-# 导入
+def set_seed(seed):
+    os.environ.setdefault("PYTHONHASHSEED", str(seed))
+    np.random.seed(seed)
+    tf.keras.utils.set_random_seed(seed)
 
 
-# --------------------------- 4. 可训练衍射层 ---------------------------
-# 导入
+def validate_config(cfg):
+    required = [
+        "DATA_DIR", "RESULTS_DIR", "WEIGHTS_PATH", "HEIGHT_MAP_PATH",
+        "GRAY_IMAGE_DIR", "GRID_SIZE", "UPSAMPLE_SIZE", "WAVELENGTH",
+        "PIXEL_PITCH", "LAYER_DISTANCE", "DETECTOR_DISTANCE",
+        "NONLINEAR_DISTANCE", "NUM_DIFFRACTION_LAYERS",
+        "MATERIAL_REFRACTIVE_INDEX", "AIR_REFRACTIVE_INDEX",
+        "BUFFER_SIZE", "BATCH_SIZE", "EPOCHS", "KEEP_TRAINING",
+        "LEARNING_RATE", "USE_NONLINEAR", "NONLINEAR_CONFIG",
+        "DETECTOR_REGIONS_BASE500", "INPUT_ENCODING", "INPUT_BASE_PHASE",
+        "INPUT_PHASE_SCALE", "INPUT_INTENSITY_SCALE",
+    ]
+    missing = [k for k in required if not hasattr(cfg, k)]
+    if missing:
+        raise AttributeError("configs.py 缺少配置项：" + ", ".join(missing))
+    if cfg.GRID_SIZE <= 0 or cfg.UPSAMPLE_SIZE <= 0:
+        raise ValueError("GRID_SIZE 和 UPSAMPLE_SIZE 必须为正数。")
+    if cfg.UPSAMPLE_SIZE > cfg.GRID_SIZE:
+        raise ValueError("UPSAMPLE_SIZE 不能大于 GRID_SIZE。")
+    if cfg.NUM_DIFFRACTION_LAYERS < 1:
+        raise ValueError("NUM_DIFFRACTION_LAYERS 至少为 1。")
+    if cfg.BATCH_SIZE < 1 or cfg.EPOCHS < 1:
+        raise ValueError("BATCH_SIZE 和 EPOCHS 必须为正数。")
+    if cfg.WAVELENGTH <= 0 or cfg.PIXEL_PITCH <= 0:
+        raise ValueError("WAVELENGTH 和 PIXEL_PITCH 必须为正数。")
+    if min(cfg.LAYER_DISTANCE, cfg.DETECTOR_DISTANCE, cfg.NONLINEAR_DISTANCE) < 0:
+        raise ValueError("传播距离不能为负数。")
+    expected = cfg.NUM_DIFFRACTION_LAYERS - 1
+    if len(cfg.NONLINEAR_CONFIG) != expected:
+        raise ValueError(f"当前 {cfg.NUM_DIFFRACTION_LAYERS} 个衍射层应配置 {expected} 个间隔，实际 {len(cfg.NONLINEAR_CONFIG)} 个。")
+    if len(cfg.DETECTOR_REGIONS_BASE500) != 10:
+        raise ValueError("十分类网络必须配置 10 个探测区域。")
+    for i, item in enumerate(cfg.NONLINEAR_CONFIG):
+        if not isinstance(item, dict) or "enabled" not in item:
+            raise ValueError(f"NONLINEAR_CONFIG[{i}] 格式错误或缺少 enabled。")
+        if item["enabled"] and not item.get("activation"):
+            raise ValueError(f"第 {i+1} 个间隔已启用，但未指定 activation。")
 
 
-# ==================== 5. 自定义非线性激活层 ====================
-# 导入
+def split_train_val(images, labels, val_size, seed):
+    if len(images) != len(labels):
+        raise ValueError("训练图像与标签数量不一致。")
+    if not 0 < val_size < len(images):
+        raise ValueError(f"VALIDATION_SIZE 必须在 1 到 {len(images)-1} 之间。")
+    ids = np.random.default_rng(seed).permutation(len(images))
+    vi, ti = ids[:val_size], ids[val_size:]
+    return images[ti], labels[ti], images[vi], labels[vi]
 
 
-# --------------------------- 5. 探测器 ---------------------------
-# 导入
+def labels_to_int(labels):
+    labels = np.asarray(labels)
+    if labels.ndim == 1:
+        return labels.astype(np.int64)
+    if labels.ndim == 2:
+        return np.argmax(labels, axis=1).astype(np.int64)
+    raise ValueError(f"不支持的标签形状：{labels.shape}")
 
 
-# --------------------------- 6. D2NN 网络 ---------------------------
-# 导入
-D2NN = build_d2nn()
-D2NN.summary()
-
-
-# ==================== 传播距离 ====================
-geometry = calculate_propagation_geometry(
-    num_diffraction_layers=NUM_DIFFRACTION_LAYERS,
-    layer_distance=LAYER_DISTANCE,
-    detector_distance=DETECTOR_DISTANCE,
-    use_nonlinear=USE_NONLINEAR,
-    nonlinear_distance=NONLINEAR_DISTANCE,
-    nonlinear_config=NONLINEAR_CONFIG
-)
-
-print_propagation_geometry(geometry)
-
-# ==================== 各网络层光强诊断 ====================
-# 首先检查当前模型中实际构建了哪些层
-print("\n========== 当前网络非线性结构检查 ==========")
-print("全局非线性开关：", USE_NONLINEAR)
-print("衍射层数量：", NUM_DIFFRACTION_LAYERS)
-print("非线性配置数量：", len(NONLINEAR_CONFIG))
-print("\n各间隔非线性配置：")
-
-for i, config in enumerate(NONLINEAR_CONFIG):
-
-    print(
-        f"衍射层 {i + 1} -> 衍射层 {i + 2}: "
-        f"enabled={config['enabled']}, "
-        f"activation={config['activation']}, "
-        f"params={config['params']}"
-    )
-
-print("\n实际构建的网络层：")
-
-for layer in D2NN.layers:
-    print(
-        f"{layer.name:<35} "
-        f"{layer.__class__.__name__}"
-    )
-
-actual_nonlinear_count = sum(
-    1 for layer in D2NN.layers
-    if layer.__class__.__name__ == "NonlinearActivation"
-)
-
-print("\n实际非线性层数量：", actual_nonlinear_count)
-
-# 取一个测试样本
-debug_fields, debug_labels = next(
-    iter(test_dataset.take(1))
-)
-
-# 查看网络各层的光强和相位
-view_d2nn_layers(
-    model=D2NN,
-    sample_field=debug_fields.numpy(),
-    sample_index=0,
-    save_path=os.path.join(
-        RESULTS_DIR,
-        "layer_viewer_before_training.png"
-    ),
-    input_images=test_images[:len(debug_fields)],
-    input_labels=np.argmax(
-        debug_labels.numpy(),
-        axis=1
-    )
-)
-
-
-# --------------------------- 6. 训练与保存 ---------------------------
 def loss_function(y_true, detector_intensity):
-    """MSE 目标；输出是区域平均光强。"""
     y_true = tf.cast(y_true, tf.float32)
     detector_intensity = tf.cast(detector_intensity, tf.float32)
     return tf.reduce_mean(tf.square(detector_intensity - y_true))
 
 
-lr_schedule = tf.keras.optimizers.schedules.ExponentialDecay(   #学习率每经过100000步下降一次
-    initial_learning_rate=LEARNING_RATE,
-    decay_steps=100000,
-    decay_rate=0.96,
-    staircase=True,
-)
-D2NN.compile(
-    optimizer=tf.keras.optimizers.Adam(learning_rate=lr_schedule, clipnorm=1.0),
-    loss=loss_function,
-    metrics=[tf.keras.metrics.CategoricalAccuracy(name="categorical_accuracy")],
-)
+def check_nonlinear_layers(model):
+    actual = [x for x in model.layers if x.__class__.__name__ == "NonlinearActivation"]
+    expected = sum(bool(x.get("enabled", False)) for x in CFG.NONLINEAR_CONFIG) if CFG.USE_NONLINEAR else 0
+    print("\n========== 非线性结构检查 ==========")
+    print("全局开关：", CFG.USE_NONLINEAR)
+    print("配置预期层数：", expected, "模型实际层数：", len(actual))
+    for i, item in enumerate(CFG.NONLINEAR_CONFIG):
+        print(f"间隔{i+1}: enabled={item.get('enabled')}, activation={item.get('activation')}, params={item.get('params', {})}")
+    if len(actual) != expected:
+        raise RuntimeError("模型实际非线性层数与配置不一致，请检查 D2NNpy_model.py。")
 
-# ==================== 训练前梯度检查 ====================
 
-x_batch, y_batch = next(iter(train_dataset))
+def check_gradients(model, dataset):
+    x, y = next(iter(dataset.take(1)))
+    with tf.GradientTape() as tape:
+        pred = model(x, training=True)
+        loss = loss_function(y, pred)
+    grads = tape.gradient(loss, model.trainable_variables)
+    print("\n========== 训练前梯度检查 ==========")
+    print("初始 loss：", float(loss.numpy()))
+    for var, grad in zip(model.trainable_variables, grads):
+        if grad is None:
+            print(var.name, "梯度为 None")
+            continue
+        finite = bool(tf.reduce_all(tf.math.is_finite(grad)).numpy())
+        max_grad = float(tf.reduce_max(tf.abs(grad)).numpy())
+        print(f"{var.name}: max|grad|={max_grad:.6g}, finite={finite}")
+        if not finite:
+            raise FloatingPointError(f"{var.name} 梯度出现 NaN/Inf。")
 
-with tf.GradientTape() as tape:
 
-    predictions = D2NN(
-        x_batch,
-        training=True
+def main():
+    set_seed(SEED)
+    validate_config(CFG)
+    os.makedirs(CFG.RESULTS_DIR, exist_ok=True)
+    os.makedirs(CFG.GRAY_IMAGE_DIR, exist_ok=True)
+
+    print("\n========== D2NN 非线性网络配置 ==========")
+    print(f"网格：{CFG.GRID_SIZE}×{CFG.GRID_SIZE}，衍射层：{CFG.NUM_DIFFRACTION_LAYERS}")
+    print(f"波长：{CFG.WAVELENGTH:g} m，输入编码：{CFG.INPUT_ENCODING}")
+    print(f"batch={CFG.BATCH_SIZE}, epochs={CFG.EPOCHS}, lr={CFG.LEARNING_RATE}")
+    print("权重文件：", WEIGHTS_PATH)
+
+    # 只从官方训练集划分验证集，避免把官方测试集用于 early stopping。
+    all_train_x, all_train_y, test_x, test_y = load_dataset(CFG.DATA_DIR)
+    train_x, train_y, val_x, val_y = split_train_val(
+        all_train_x, all_train_y, VALIDATION_SIZE, SEED
     )
+    print(f"训练集={len(train_x)}, 验证集={len(val_x)}, 官方测试集={len(test_x)}")
 
-    loss = loss_function(
-        y_batch,
-        predictions
+    train_ds = build_dataset(train_x, train_y, config=CFG, training=True, seed=SEED)
+    val_ds = build_dataset(val_x, val_y, config=CFG, training=False, seed=SEED)
+    test_ds = build_dataset(test_x, test_y, config=CFG, training=False, seed=SEED)
+
+    xb, yb = next(iter(train_ds.take(1)))
+    print("输入光场：", xb.shape, xb.dtype, "标签：", yb.shape)
+
+    # 新接口：模型构建函数必须接收配置模块。
+    model = build_d2nn(CFG)
+    model.summary()
+    check_nonlinear_layers(model)
+
+    geometry = calculate_propagation_geometry(
+        num_diffraction_layers=CFG.NUM_DIFFRACTION_LAYERS,
+        layer_distance=CFG.LAYER_DISTANCE,
+        detector_distance=CFG.DETECTOR_DISTANCE,
+        use_nonlinear=CFG.USE_NONLINEAR,
+        nonlinear_distance=CFG.NONLINEAR_DISTANCE,
+        nonlinear_config=CFG.NONLINEAR_CONFIG,
     )
+    print_propagation_geometry(geometry)
 
-gradients = tape.gradient(
-    loss,
-    D2NN.trainable_variables
-)
-
-print("\n========== 梯度检查 ==========")
-print("初始 Loss:", loss.numpy())
-
-for variable, grad in zip(
-    D2NN.trainable_variables,
-    gradients
-):
-
-    if grad is None:
-        print(variable.name, "梯度为 None")
-        continue
-
-    finite = tf.reduce_all(
-        tf.math.is_finite(grad)
-    )
-
-    print(
-        variable.name,
-        "梯度最大值:",
-        tf.reduce_max(tf.abs(grad)).numpy(),
-        "梯度是否全部有限:",
-        finite.numpy()
-    )
-
-
-if KEEP_TRAINING:
-    if not os.path.exists(WEIGHTS_PATH):
-        raise FileNotFoundError(
-            f"设置 KEEP_TRAINING=True，但找不到权重文件：{WEIGHTS_PATH}"
+    if USE_EXPONENTIAL_DECAY:
+        lr = tf.keras.optimizers.schedules.ExponentialDecay(
+            CFG.LEARNING_RATE, LR_DECAY_STEPS, LR_DECAY_RATE, staircase=True
         )
-    D2NN.load_weights(WEIGHTS_PATH)
+        print(f"使用指数衰减学习率：steps={LR_DECAY_STEPS}, rate={LR_DECAY_RATE}")
+    else:
+        lr = CFG.LEARNING_RATE
 
-checkpoint = tf.keras.callbacks.ModelCheckpoint(
-    filepath=WEIGHTS_PATH,
-    save_weights_only=True,
-    save_freq="epoch",
-    monitor="val_loss",
-    mode="min",
-    save_best_only=True,
-    verbose=1,
-)
+    model.compile(
+        optimizer=tf.keras.optimizers.Adam(learning_rate=lr, clipnorm=1.0),
+        loss=loss_function,
+        metrics=[tf.keras.metrics.CategoricalAccuracy(name="categorical_accuracy")],
+    )
+    check_gradients(model, train_ds)
 
-early_stopping = tf.keras.callbacks.EarlyStopping(      #损失不变3轮早停
-    monitor="val_loss", patience=3, restore_best_weights=True
-)
+    if CFG.KEEP_TRAINING:
+        if not os.path.isfile(WEIGHTS_PATH):
+            raise FileNotFoundError(f"KEEP_TRAINING=True，但权重不存在：{WEIGHTS_PATH}")
+        model.load_weights(WEIGHTS_PATH)
+        print("已加载已有模型权重（不包含 Adam 优化器状态）。")
 
-history = D2NN.fit(
-    train_dataset,
-    epochs=EPOCHS,
-    validation_data=test_dataset,
-    callbacks=[checkpoint, early_stopping, tf.keras.callbacks.TerminateOnNaN()],
-)
+    callbacks = [
+        tf.keras.callbacks.ModelCheckpoint(
+            WEIGHTS_PATH, save_weights_only=True, save_freq="epoch",
+            monitor="val_loss", mode="min", save_best_only=True, verbose=1
+        ),
+        tf.keras.callbacks.EarlyStopping(
+            monitor="val_loss",
+            patience=int(getattr(CFG, "EARLY_STOPPING_PATIENCE", 3)),
+            restore_best_weights=True,
+        ),
+        tf.keras.callbacks.TerminateOnNaN(),
+    ]
+    history = model.fit(
+        train_ds, epochs=CFG.EPOCHS, validation_data=val_ds,
+        callbacks=callbacks, verbose=1
+    )
+    if os.path.isfile(WEIGHTS_PATH):
+        model.load_weights(WEIGHTS_PATH)
 
+    plot_training_history(history, save_path=HISTORY_PATH, show=True)
 
-# 训练曲线。
-plot_training_history(
-    history=history,
-    save_path=os.path.join(
-        RESULTS_DIR,
-        "training_history.png"
-    ),
-    show=True
-)
+    # 官方测试集只用于最终评估。
+    test_metrics = model.evaluate(test_ds, return_dict=True, verbose=1)
+    outputs = model.predict(test_ds, verbose=1)
+    if outputs.ndim != 2 or outputs.shape[1] != 10:
+        raise RuntimeError(f"模型输出应为 [N,10]，实际为 {outputs.shape}")
+    pred_y = np.argmax(outputs, axis=1)
+    true_y = labels_to_int(test_y)
+    accuracy = float(np.mean(pred_y == true_y))
+    print("最终测试指标：", test_metrics)
+    print(f"Argmax 测试准确率：{accuracy:.4%}")
 
-
-# --------------------------- 7. 评估 ---------------------------
-test_metrics = D2NN.evaluate(test_dataset, return_dict=True, verbose=1)
-print("测试集指标:", test_metrics)
-
-# 基于探测器最大光强计算分类准确率
-# 获取模型预测结果
-detector_outputs = D2NN.predict(test_dataset, verbose=1)
-
-# 预测类别：模型输出为 (样本数, 10)
-predicted_labels = np.argmax(detector_outputs, axis=1)
-
-# 真实标签：兼容 one-hot 和整数标签
-test_labels = np.asarray(test_labels)
-
-if test_labels.ndim == 2:
-    true_labels = np.argmax(test_labels, axis=1)
-elif test_labels.ndim == 1:
-    true_labels = test_labels.astype(np.int64)
-else:
-    raise ValueError(
-        f"不支持的 test_labels 维度：{test_labels.shape}"
+    confusion, confusion_accuracy = plot_confusion_matrix(
+        true_labels=true_y, predicted_labels=pred_y,
+        class_names=CLASS_NAMES, save_path=CONFUSION_PATH, show=True
     )
 
-# 计算准确率
-test_accuracy = np.mean(predicted_labels == true_labels)
+    detector_regions = scaled_detector_regions(CFG.GRID_SIZE, CFG.DETECTOR_REGIONS_BASE500)
+    plot_detector_layout(
+        grid_size=CFG.GRID_SIZE, detector_regions=detector_regions,
+        save_path=DETECTOR_LAYOUT_PATH, show=True
+    )
 
-print(f"测试集 Argmax 准确率: {test_accuracy:.4%}")
+    phases = extract_phase_maps(model, CFG.NUM_DIFFRACTION_LAYERS)
+    delta_n = CFG.MATERIAL_REFRACTIVE_INDEX - CFG.AIR_REFRACTIVE_INDEX
+    if delta_n <= 0:
+        raise ValueError("材料折射率必须大于空气折射率。")
+    heights = phase_to_height(phases, wavelength=CFG.WAVELENGTH, delta_n=delta_n)
+    save_height_map(heights, CFG.HEIGHT_MAP_PATH)
+    export_height_maps_as_images(
+        height_map=heights, save_dir=CFG.GRAY_IMAGE_DIR,
+        wavelength=CFG.WAVELENGTH, delta_n=delta_n
+    )
+    np.save(os.path.join(CFG.RESULTS_DIR, "phase_maps.npy"), phases)
 
-print(f"基于探测器最大光强的分类准确率: {test_accuracy:.4%}")
+    fig, axes = plt.subplots(1, CFG.NUM_DIFFRACTION_LAYERS,
+                             figsize=(4 * CFG.NUM_DIFFRACTION_LAYERS, 4),
+                             squeeze=False)
+    for i in range(CFG.NUM_DIFFRACTION_LAYERS):
+        im = axes[0, i].imshow(heights[i] * 1e6, cmap="viridis")
+        axes[0, i].set_title(f"Layer {i+1} height (μm)")
+        axes[0, i].set_xlabel("x pixel")
+        axes[0, i].set_ylabel("y pixel")
+        fig.colorbar(im, ax=axes[0, i], fraction=0.046, pad=0.04)
+    fig.tight_layout()
+    fig.savefig(os.path.join(CFG.RESULTS_DIR, "height_maps.png"),
+                dpi=300, bbox_inches="tight")
+    plt.show()
 
-
-# --------------------------- 8. 相位权重 -> 相对高度图 ---------------------------
-phase_maps = extract_phase_maps(
-    D2NN,
-    NUM_DIFFRACTION_LAYERS
-)
-
-height_map = phase_to_height(phase_maps)
-
-save_height_map(
-    height_map,
-    HEIGHT_MAP_PATH
-)
-
-export_height_maps_as_images(
-    height_map,
-    GRAY_IMAGE_DIR,
-    WAVELENGTH,
-    MATERIAL_REFRACTIVE_INDEX - AIR_REFRACTIVE_INDEX
-)
-
-
-# --------------------------- 所有衍射层高度图可视化 ---------------------------
-num_layers = height_map.shape[0]
-
-fig, axes = plt.subplots(
-    1,
-    num_layers,
-    figsize=(4 * num_layers, 4),
-    squeeze=False
-)
-
-for i in range(num_layers):
-    ax = axes[0, i]
-
-    im = ax.imshow(height_map[i] * 1e3, cmap="viridis")
-    ax.set_title(f"Layer {i + 1} height (mm)")
-    ax.set_xlabel("x pixel")
-    ax.set_ylabel("y pixel")
-
-    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
-
-plt.tight_layout()
-plt.show()
-
-# --------------------------- 9. 探测区域布局可视化 ---------------------------
-detector_plane = np.zeros((GRID_SIZE, GRID_SIZE), dtype=np.float32)
-for x0, x1, y0, y1 in scaled_detector_regions(GRID_SIZE):
-    detector_plane[x0:x1, y0:y1] = 1.0
-plt.figure(figsize=(6, 6))
-plt.imshow(detector_plane, cmap="gray", vmin=0, vmax=1)
-plt.title(f"10 detector regions on {GRID_SIZE}x{GRID_SIZE} grid")
-plt.xlabel("y pixel")
-plt.ylabel("x pixel")
-plt.tight_layout()
-plt.show()
-
-# --------------------------- 10.导出所有衍射层的灰度图 ---------------------------
-# 保存目录
-os.makedirs(GRAY_IMAGE_DIR, exist_ok=True)
-
-# 两个衍射层使用相同的高度映射范围，便于比较
-# 理论最大高度对应 2*pi 相位延迟
-DELTA_N = (
-    MATERIAL_REFRACTIVE_INDEX
-    - AIR_REFRACTIVE_INDEX
-)
-
-if DELTA_N <= 0:
-    raise ValueError("材料折射率差必须为正。")
-max_height = WAVELENGTH / DELTA_N
-
-for i in range(height_map.shape[0]):
-    layer_height = height_map[i]
-
-    gray = np.clip(layer_height / max_height, 0.0, 1.0)
-    gray = np.round(gray * 255).astype(np.uint8)
-
-    image = Image.fromarray(gray)
-    image.save(
-        os.path.join(
-            GRAY_IMAGE_DIR,
-            f"diffraction_layer_{i + 1}_height.png"
+    if RUN_LAYER_DIAGNOSTICS:
+        fields, _ = next(iter(test_ds.take(1)))
+        view_d2nn_layers(
+            model=model, sample_field=fields.numpy(), sample_index=0,
+            save_path=LAYER_VIEW_PATH, input_images=test_x[:len(fields)],
+            input_labels=labels_to_int(test_y[:len(fields)])
         )
+
+    record_path = save_training_record(
+        model=model, config=CFG, history=history,
+        test_metrics=test_metrics, delta_n=delta_n,
+        argmax_test_accuracy=accuracy, geometry=geometry,
+        extra_metrics={
+            "confusion_matrix_accuracy": confusion_accuracy,
+            "confusion_matrix": confusion,
+            "train_samples": len(train_x),
+            "validation_samples": len(val_x),
+            "test_samples": len(test_x),
+            "random_seed": SEED,
+            "weights_path": WEIGHTS_PATH,
+            "validation_size": VALIDATION_SIZE,
+            "learning_rate_schedule": "ExponentialDecay" if USE_EXPONENTIAL_DECAY else "constant",
+        },
     )
+    print("\n训练完成。权重：", WEIGHTS_PATH)
+    print("实验记录：", record_path)
+    print("高度图：", CFG.HEIGHT_MAP_PATH)
 
-print(f"已导出 {height_map.shape[0]} 张衍射层灰度图：{GRAY_IMAGE_DIR}")
 
-
-# ==================== 保存本次训练的全部实验参数 ====================
-
-save_training_record(
-
-    # 训练完成的模型
-    model=D2NN,
-
-    # 训练历史
-    history=history,
-
-    # 测试集评估指标
-    test_metrics=test_metrics,
-
-    # 材料与空气的折射率差
-    delta_n=DELTA_N,
-
-    # 基于探测器最大光强的分类准确率
-    argmax_test_accuracy=test_accuracy,
-
-    # 非线性层设置
-    use_nonlinear=USE_NONLINEAR,
-    nonlinear_config=NONLINEAR_CONFIG,
-    geometry=geometry,
-)
+if __name__ == "__main__":
+    main()
