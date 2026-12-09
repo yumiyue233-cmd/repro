@@ -1,7 +1,7 @@
 ========== D2NN 训练实验参数记录 ==========
 
 {
-    "record_time": "2026-12-08 20:50:24",
+    "record_time": "2026-12-09 17:56:57",
     "config_module": "configs_PEA2PBI4",
     "model": {
         "name": "D2NN_with_nonlinear",
@@ -71,12 +71,12 @@
     },
     "config": {
         "AIR_REFRACTIVE_INDEX": 1.0003,
-        "BASE_FSP_PATH": "D:\\study\\D2NN\\repro\\D2NN_Simulation.fsp",
         "BATCH_SIZE": 100,
         "BUFFER_SIZE": 1000,
-        "CONFUSION_MATRIX_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\confusion_matrix.png",
+        "CONFUSION_MATRIX_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_confusion_matrix.png",
         "DATA_DIR": "D:\\study\\D2NN\\repro\\data\\fashion",
         "DETECTOR_DISTANCE": 0.0001,
+        "DETECTOR_LAYOUT_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_detector_layout.png",
         "DETECTOR_REGIONS_BASE500": [
             [
                 120,
@@ -139,22 +139,20 @@
                 410
             ]
         ],
-        "EPOCHS": 5,
-        "FILTER_HEIGHT_MAP_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\filter_height_map.npy",
-        "FINAL_FSP": "D:\\study\\D2NN\\repro\\D2NN_Simulation.fsp",
-        "GRAY_IMAGE_DIR": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\gray_height_maps",
+        "EPOCHS": 1,
+        "GRAY_IMAGE_DIR": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_gray_height_maps",
         "GRID_SIZE": 200,
-        "HEIGHT_MAP_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\height_map.npy",
+        "HEIGHT_MAP_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_height_map.npy",
+        "HISTORY_FIGURE_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_training_history.png",
         "INPUT_BASE_PHASE": 0.0,
         "INPUT_ENCODING": "intensity",
         "INPUT_INTENSITY_SCALE": 1.0,
         "INPUT_PHASE_SCALE": 6.283185307179586,
         "KEEP_TRAINING": false,
+        "LAYER_DIAGNOSTICS_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_layer_diagnostics.png",
         "LAYER_DISTANCE": 0.0001,
-        "LAYER_VIEWER_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\layer_viewer.png",
+        "LAYER_VIEWER_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_layer_viewer_before_training.png",
         "LEARNING_RATE": 0.001,
-        "LUMAPIPATH": "C:\\Program Files\\ANSYS Inc\\v252\\Lumerical\\api\\python\\lumapi.py",
-        "LUM_TEMPLAYER_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\lum_templayer",
         "MATERIAL_REFRACTIVE_INDEX": 1.7227,
         "NONLINEAR_CONFIG": [
             {
@@ -341,13 +339,12 @@
         "PIXEL_PITCH": 1e-06,
         "RESULTS_DIR": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results",
         "ROOT_DIR": "D:\\study\\D2NN\\repro",
-        "TEMP_FILE_PATTERN": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\lum_templayer\\temp_layer_{}.fsp",
         "TEST_DIR": "D:\\study\\D2NN\\repro\\test",
         "UPSAMPLE_SIZE": 100,
         "USE_NONLINEAR": true,
-        "VIEW_RESULTS_DIR": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\sample_layer_views",
+        "VIEW_RESULTS_DIR": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_sample_layer_views",
         "WAVELENGTH": 5.2e-07,
-        "WEIGHTS_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\D2NN_phase_only.weights.h5"
+        "WEIGHTS_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\D2NN_PEA2PbI4_520nm.weights.h5"
     },
     "optical_geometry": {
         "num_diffraction_layers": 10,
@@ -842,71 +839,91 @@
     },
     "training": {
         "batch_size": 100,
-        "epochs_configured": 5,
-        "epochs_completed": 5,
+        "epochs_configured": 1,
+        "epochs_completed": 1,
         "learning_rate": 0.001,
         "optimizer": "Adam",
         "loss_function": "Mean Squared Error (MSE)",
         "keep_training": false,
         "history": {
             "categorical_accuracy": [
-                0.1783454567193985,
-                0.1748909056186676,
-                0.16967272758483887,
-                0.16359999775886536,
-                0.15707272291183472
+                0.1783454567193985
             ],
             "loss": [
-                0.0999998226761818,
-                0.0999998226761818,
-                0.0999997928738594,
-                0.09999977797269821,
-                0.09999974817037582
+                0.0999998226761818
             ],
             "val_categorical_accuracy": [
-                0.17880000174045563,
-                0.17479999363422394,
-                0.1703999936580658,
-                0.16459999978542328,
-                0.1565999984741211
+                0.17880000174045563
             ],
             "val_loss": [
-                0.09999940544366837,
-                0.09999940544366837,
-                0.09999939799308777,
-                0.09999939054250717,
-                0.09999936819076538
+                0.09999940544366837
             ]
         }
     },
     "test": {
         "metrics": {
-            "categorical_accuracy": 0.15549999475479126,
-            "loss": 0.09999936819076538
+            "categorical_accuracy": 0.17880000174045563,
+            "loss": 0.09999939054250717
         },
-        "argmax_accuracy": 0.1555,
+        "argmax_accuracy": 0.1788,
         "extra_metrics": {
-            "confusion_matrix_accuracy": 0.1555,
+            "confusion_matrix_accuracy": 0.1788,
             "confusion_matrix": [
                 [
                     0,
+                    3,
+                    0,
+                    0,
+                    900,
+                    92,
+                    0,
+                    0,
+                    5,
+                    0
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    0,
+                    639,
+                    361,
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    0,
+                    987,
+                    13,
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    0,
                     1,
+                    0,
+                    0,
+                    854,
+                    123,
+                    0,
+                    0,
+                    22,
+                    0
+                ],
+                [
+                    0,
+                    0,
                     0,
                     0,
                     993,
-                    4,
-                    0,
-                    0,
-                    2,
-                    0
-                ],
-                [
-                    0,
-                    0,
-                    0,
-                    0,
-                    995,
-                    5,
+                    7,
                     0,
                     0,
                     0,
@@ -917,47 +934,11 @@
                     0,
                     0,
                     0,
-                    999,
-                    1,
+                    360,
+                    630,
                     0,
                     0,
-                    0,
-                    0
-                ],
-                [
-                    0,
-                    1,
-                    0,
-                    0,
-                    988,
-                    1,
-                    0,
-                    0,
-                    10,
-                    0
-                ],
-                [
-                    0,
-                    0,
-                    0,
-                    0,
-                    999,
-                    1,
-                    0,
-                    0,
-                    0,
-                    0
-                ],
-                [
-                    0,
-                    0,
-                    0,
-                    0,
-                    544,
-                    444,
-                    0,
-                    0,
-                    11,
+                    9,
                     1
                 ],
                 [
@@ -965,8 +946,8 @@
                     1,
                     0,
                     0,
-                    998,
-                    0,
+                    948,
+                    50,
                     0,
                     0,
                     1,
@@ -977,8 +958,8 @@
                     0,
                     0,
                     0,
-                    443,
-                    557,
+                    116,
+                    884,
                     0,
                     0,
                     0,
@@ -989,11 +970,11 @@
                     0,
                     0,
                     0,
-                    880,
-                    8,
+                    680,
+                    155,
                     0,
                     0,
-                    112,
+                    165,
                     0
                 ],
                 [
@@ -1001,11 +982,11 @@
                     0,
                     0,
                     0,
-                    64,
-                    934,
+                    7,
+                    992,
                     0,
                     0,
-                    2,
+                    1,
                     0
                 ]
             ],

@@ -323,7 +323,7 @@ def main():
         if not os.path.isfile(WEIGHTS_PATH):
             raise FileNotFoundError(
                 "KEEP_TRAINING=True，但找不到 PEA2PbI4 权重："
-                + WEIGHTS_PATH
+                + CFG.WEIGHTS_PATH
             )
         model.load_weights(WEIGHTS_PATH)
         print("已加载已有 PEA2PbI4 权重，继续训练。")
@@ -458,7 +458,7 @@ def main():
             model=model,
             sample_field=first_test_batch.numpy(),
             sample_index=0,
-            save_path=LAYER_DIAGNOSTICS_PATH,
+            save_path=CFG.LAYER_DIAGNOSTICS_PATH,
             input_images=test_images[:len(first_test_batch)],
             input_labels=true_labels[:len(first_test_batch)],
         )

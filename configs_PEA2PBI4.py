@@ -22,7 +22,7 @@ VIEW_RESULTS_DIR = os.path.join(RESULTS_DIR,"PEA2PbI4_sample_layer_views")  # �
 """--------------------- 神经网络项 ------------------------"""
 BUFFER_SIZE = 1000             # shuffle 缓冲区
 BATCH_SIZE = 100
-EPOCHS = 5                     # 训练轮数
+EPOCHS = 1                     # 训练轮数
 KEEP_TRAINING = False          # True：从已有权重加载后继续训练
 LEARNING_RATE = 0.001
 
@@ -95,7 +95,7 @@ PEA2PBI4_CONFIG = {
 
 
 # 全局非线性层总开关
-USE_NONLINEAR = False
+USE_NONLINEAR = True
 
 # 每两个相邻衍射层之间独立设置
 # 配置数量必须等于 NUM_DIFFRACTION_LAYERS - 1

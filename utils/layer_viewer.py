@@ -351,7 +351,10 @@ def view_d2nn_layers(
         # ==================== 第三列：光强数据 ====================
 
         # 计算当前层光强统计数据
-        stats = calculate_intensity_stats(intensity)
+        # 注意：calculate_intensity_stats 的输入必须是复振幅 field，
+        # 不能传入已经计算过 |U|² 的 intensity。
+
+        stats = calculate_intensity_stats(field)
 
         total_power = stats["total"]
         max_power = stats["max"]
