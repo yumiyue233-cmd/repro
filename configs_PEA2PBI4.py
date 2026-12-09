@@ -7,7 +7,7 @@ ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 TEST_DIR = os.path.join(ROOT_DIR, "test")
 DATA_DIR = os.path.join(ROOT_DIR, "data", "fashion")
 # 结果路径
-RESULTS_DIR = os.path.join(ROOT_DIR, "training_results")
+RESULTS_DIR = os.path.join(ROOT_DIR, "PEA2PbI4_520nm_training_results")
 WEIGHTS_PATH = os.path.join(RESULTS_DIR, "D2NN_phase_only.weights.h5")
 HEIGHT_MAP_PATH = os.path.join(RESULTS_DIR, "height_map.npy")
 GRAY_IMAGE_DIR = os.path.join(RESULTS_DIR, "gray_height_maps")
@@ -26,7 +26,7 @@ LUMAPIPATH = (r"C:\Program Files\ANSYS Inc\v252\Lumerical\api\python\lumapi.py")
 """--------------------- 神经网络项 ------------------------"""
 BUFFER_SIZE = 1000             # shuffle 缓冲区
 BATCH_SIZE = 100
-EPOCHS = 40                     # 训练轮数
+EPOCHS = 5                     # 训练轮数
 KEEP_TRAINING = False          # True：从已有权重加载后继续训练
 LEARNING_RATE = 0.001
 
@@ -62,34 +62,6 @@ INPUT_PHASE_SCALE = 2.0 * np.pi
 INPUT_INTENSITY_SCALE = 1.0
 
 # ==================== 非线性层配置 ====================
-
-# VO2 材料参数  "params": VO2_CONFIG.copy()
-
-VO2_CONFIG = {
-    # 光学参数
-    "wavelength": WAVELENGTH,
-    "thickness": 100e-9,      # VO2 薄膜厚度
-
-    # 绝缘态复折射率
-    "n_ins": 3.0,
-    "k_ins": 0.5,
-
-    # 金属态复折射率
-    "n_met": 2.0,
-    "k_met": 2.0,
-
-    # 周围介质折射率
-    "n_background": 1.0,
-
-    # 相变阈值
-    "threshold": 0.5,
-
-    # 相变过渡宽度
-    "transition_width": 0.1,
-
-    # 额外相位偏移
-    "phase_offset": 0.0,
-}
 
 # PEA2PbI4 材料参数  "params": PEA2PBI4_CONFIG.copy()
 PEA_REFERENCE_INTENSITY = 1.276821  # 饱和光强
