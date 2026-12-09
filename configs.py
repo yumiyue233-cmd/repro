@@ -91,38 +91,6 @@ VO2_CONFIG = {
     "phase_offset": 0.0,
 }
 
-# PEA2PbI4 材料参数  "params": PEA2PBI4_CONFIG.copy()
-
-PEA2PBI4_CONFIG = {
-
-    "material": "PEA2PbI4",
-
-    # 实验样品
-    "thickness_nm": 127.8,
-    "wavelength_nm": 520.0,
-
-    # Figure 2(f) 实验拟合参数
-    "delta_T_NL": 0.458339,
-    "I_char_GW_cm2": 1.276821,
-    "T_ns": 0.391735,
-
-    # 当前仿真采用 I_char 作为参考强度
-    "reference_intensity_GW_cm2": 1.276821,
-
-    # 论文十分类任务：16 倍参考强度
-    "input_intensity_ratio": 16.0,
-
-    # 网络内部 |E|^2 到物理强度的转换系数
-    "intensity_scale_GW_cm2_per_unit":
-        16.0 * 1.276821,
-
-    # 拟合质量
-    "fit_R2": 0.99929699,
-    "fit_RMSE": 0.00324011,
-
-    "data_source": "Figure 2(f)",
-}
-
 
 # 全局非线性层总开关
 USE_NONLINEAR = True
@@ -154,7 +122,7 @@ NONLINEAR_CONFIG = [
     },
     # 45
     {
-        "enabled": True,
+        "enabled": False,
         "activation": None,
         "params": {}
     },
