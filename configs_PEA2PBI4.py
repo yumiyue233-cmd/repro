@@ -22,7 +22,7 @@ VIEW_RESULTS_DIR = os.path.join(RESULTS_DIR,"PEA2PbI4_sample_layer_views")  # �
 """--------------------- 神经网络项 ------------------------"""
 BUFFER_SIZE = 1000             # shuffle 缓冲区
 BATCH_SIZE = 100
-EPOCHS = 20                     # 训练轮数
+EPOCHS = 40                     # 训练轮数
 KEEP_TRAINING = False          # True：从已有权重加载后继续训练
 LEARNING_RATE = 0.001
 
@@ -30,7 +30,7 @@ UPSAMPLE_SIZE = 100             # 输入图像上采样尺寸
 GRID_SIZE = 200                 # 衍射计算网格：
 WAVELENGTH = 520e-9           # 波长，单位 m；520 nm
 PIXEL_PITCH = 1e-6           # 网格采样间距，单位 m
-NUM_DIFFRACTION_LAYERS = 10     # 衍射层数量
+NUM_DIFFRACTION_LAYERS = 3     # 衍射层数量
 MATERIAL_REFRACTIVE_INDEX = 1.7227  # 材料折射率
 AIR_REFRACTIVE_INDEX = 1.0003   # 空气折射率
 # ==================== 光场传播距离配置 ====================
@@ -97,7 +97,7 @@ PEA2PBI4_CONFIG = {
 
 
 # 全局非线性层总开关
-USE_NONLINEAR = True
+USE_NONLINEAR = False
 
 # 每两个相邻衍射层之间独立设置
 # 配置数量必须等于 NUM_DIFFRACTION_LAYERS - 1

@@ -356,7 +356,7 @@ def main():
     # 5. 断点加载、checkpoint 与训练
     # --------------------------------------------------------
     if CFG.KEEP_TRAINING:
-        if not os.path.isfile(WEIGHTS_PATH):
+        if not os.path.isfile(CFG.WEIGHTS_PATH):
             raise FileNotFoundError(
                 "KEEP_TRAINING=True，但找不到 PEA2PbI4 权重："
                 + CFG.WEIGHTS_PATH
