@@ -22,7 +22,7 @@ VIEW_RESULTS_DIR = os.path.join(RESULTS_DIR,"PEA2PbI4_sample_layer_views")  # �
 """--------------------- 神经网络项 ------------------------"""
 BUFFER_SIZE = 1000             # shuffle 缓冲区
 BATCH_SIZE = 100
-EPOCHS = 1                     # 训练轮数
+EPOCHS = 20                     # 训练轮数
 KEEP_TRAINING = False          # True：从已有权重加载后继续训练
 LEARNING_RATE = 0.001
 
@@ -34,7 +34,7 @@ NUM_DIFFRACTION_LAYERS = 10     # 衍射层数量
 MATERIAL_REFRACTIVE_INDEX = 1.7227  # 材料折射率
 AIR_REFRACTIVE_INDEX = 1.0003   # 空气折射率
 # ==================== 光场传播距离配置 ====================
-INPUT_TO_FIRST_LAYER_DISTANCE = 100e-6  # 单位：m   输入图像所在平面 -> 第一个衍射层
+INPUT_TO_FIRST_LAYER_DISTANCE = 50e-6  # 单位：m   输入图像所在平面 -> 第一个衍射层
 LAYER_DISTANCE = 100e-6  # 单位：m  相邻衍射层之间的传播距离
 DETECTOR_DISTANCE = 100e-6  # 单位：m   最后一个衍射层 -> 探测器
 NONLINEAR_DISTANCE = 0.0  # 单位：m     衍射层 -> 非线性层之前的额外传播距离

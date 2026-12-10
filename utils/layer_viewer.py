@@ -253,12 +253,11 @@ def view_d2nn_layers(
         phase_maps.append(phase)
 
     # 使用相同光强色标，方便比较不同层的能量变化
-    global_vmax = max(
-        float(np.max(x)) for x in intensity_maps
-    )
-
-    if global_vmax <= 0:
-        global_vmax = 1.0
+    # global_vmax = max(
+    #     float(np.max(x)) for x in intensity_maps
+    # )
+    # if global_vmax <= 0:
+    #     global_vmax = 1.0
 
     # 6. 创建查看窗口
     num_layers = len(layer_items)
@@ -273,15 +272,25 @@ def view_d2nn_layers(
 
     for i, (layer_name, _) in enumerate(layer_items):
 
+        # 获取当前层对应的光强和相位
         intensity = intensity_maps[i]
         phase = phase_maps[i]
 
+        # 获取当前层自己的复振幅
+        field = layer_outputs[i][sample_index]
+
         # ==================== 第一列：光强分布 ====================
+        # 每个衍射层使用独立的光强色标
+        layer_vmax = float(np.max(intensity))
+
+        if layer_vmax <= 0:
+            layer_vmax = 1.0
+
         im1 = axes[i, 0].imshow(
             intensity,
             cmap="inferno",
             vmin=0,
-            vmax=global_vmax
+            vmax=layer_vmax
         )
 
         axes[i, 0].set_title(f"{layer_name} - Intensity")

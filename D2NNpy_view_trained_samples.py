@@ -43,7 +43,7 @@ RANDOM_SAMPLE = False
 
 # RANDOM_SAMPLE=False 时使用的测试集索引
 # 例如 [0, 5, 20] 表示查看第 1、6、21 张图片
-SAMPLE_INDICES = [0]
+SAMPLE_INDICES = [0,1,2]
 
 # RANDOM_SAMPLE=True 时随机抽取的数量
 RANDOM_COUNT = 3
@@ -57,7 +57,7 @@ RANDOM_SEED = 42
 # ==========================================================
 
 # 固定抽取 10 张图片
-GROUP_SAMPLE_COUNT = 10
+GROUP_SAMPLE_COUNT = 1
 
 # 组图随机种子
 GROUP_RANDOM_SEED = 42

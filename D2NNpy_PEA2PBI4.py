@@ -301,6 +301,37 @@ def main():
     x_batch, y_batch = next(iter(train_dataset))
     with tf.GradientTape() as tape:
         pred_batch = model(x_batch, training=True)
+        print("\n========== 探测器输出诊断 ==========")
+
+        pred_np = pred_batch.numpy()
+        label_np = y_batch.numpy()
+
+        print("预测输出形状:", pred_np.shape)
+        print("预测输出最小值:", np.min(pred_np))
+        print("预测输出最大值:", np.max(pred_np))
+        print("预测输出平均值:", np.mean(pred_np))
+        print("预测输出总和均值:", np.mean(np.sum(pred_np, axis=1)))
+
+        print("\n第一个样本的探测器输出:")
+        print(pred_np[0])
+
+        print("\n第一个样本的真实标签:")
+        print(label_np[0])
+
+        print("\n预测类别:", np.argmax(pred_np[0]))
+        print("真实类别:", np.argmax(label_np[0]))
+
+        print("\n========== 输出尺度检查 ==========")
+
+        print(
+            "预测输出与标签的最大绝对差:",
+            np.max(np.abs(pred_np - label_np))
+        )
+
+        print(
+            "预测输出非零比例:",
+            np.mean(np.abs(pred_np) > 1e-8)
+        )
         initial_loss = loss_function(y_batch, pred_batch)
     gradients = tape.gradient(initial_loss, model.trainable_variables)
 

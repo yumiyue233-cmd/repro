@@ -1,0 +1,1879 @@
+========== D2NN 训练实验参数记录 ==========
+
+{
+    "record_time": "2026-12-10 13:55:05",
+    "config_module": "configs_PEA2PBI4",
+    "model": {
+        "name": "D2NN_with_nonlinear",
+        "input_dtype": "complex64",
+        "input_shape": [
+            null,
+            200,
+            200
+        ],
+        "output_shape": [
+            null,
+            10
+        ],
+        "layer_names": [
+            "input_field",
+            "diffraction_layer_1",
+            "nonlinear_layer_1",
+            "diffraction_layer_2",
+            "nonlinear_layer_2",
+            "diffraction_layer_3",
+            "nonlinear_layer_3",
+            "diffraction_layer_4",
+            "nonlinear_layer_4",
+            "diffraction_layer_5",
+            "nonlinear_layer_5",
+            "diffraction_layer_6",
+            "nonlinear_layer_6",
+            "diffraction_layer_7",
+            "nonlinear_layer_7",
+            "diffraction_layer_8",
+            "nonlinear_layer_8",
+            "diffraction_layer_9",
+            "nonlinear_layer_9",
+            "diffraction_layer_10",
+            "nonlinear_layer_10",
+            "diffraction_layer_11",
+            "nonlinear_layer_11",
+            "diffraction_layer_12",
+            "nonlinear_layer_12",
+            "diffraction_layer_13",
+            "nonlinear_layer_13",
+            "diffraction_layer_14",
+            "nonlinear_layer_14",
+            "diffraction_layer_15",
+            "nonlinear_layer_15",
+            "diffraction_layer_16",
+            "nonlinear_layer_16",
+            "diffraction_layer_17",
+            "nonlinear_layer_17",
+            "diffraction_layer_18",
+            "nonlinear_layer_18",
+            "diffraction_layer_19",
+            "nonlinear_layer_19",
+            "diffraction_layer_20",
+            "propagation_to_detector",
+            "detector"
+        ],
+        "layer_types": [
+            "InputLayer",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "AngularSpectrumPropagation",
+            "Detector"
+        ],
+        "parameter_count": {
+            "total": 800000,
+            "trainable": 800000,
+            "non_trainable": 0
+        }
+    },
+    "config": {
+        "AIR_REFRACTIVE_INDEX": 1.0003,
+        "BATCH_SIZE": 100,
+        "BUFFER_SIZE": 1000,
+        "CONFUSION_MATRIX_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_confusion_matrix.png",
+        "DATA_DIR": "D:\\study\\D2NN\\repro\\data\\fashion",
+        "DETECTOR_DISTANCE": 0.0001,
+        "DETECTOR_LAYOUT_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_detector_layout.png",
+        "DETECTOR_REGIONS_BASE500": [
+            [
+                120,
+                170,
+                120,
+                170
+            ],
+            [
+                120,
+                170,
+                240,
+                290
+            ],
+            [
+                120,
+                170,
+                360,
+                410
+            ],
+            [
+                220,
+                270,
+                120,
+                170
+            ],
+            [
+                220,
+                270,
+                200,
+                250
+            ],
+            [
+                220,
+                270,
+                280,
+                330
+            ],
+            [
+                220,
+                270,
+                360,
+                410
+            ],
+            [
+                320,
+                370,
+                120,
+                170
+            ],
+            [
+                320,
+                370,
+                240,
+                290
+            ],
+            [
+                320,
+                370,
+                360,
+                410
+            ]
+        ],
+        "EPOCHS": 1,
+        "GRAY_IMAGE_DIR": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_gray_height_maps",
+        "GRID_SIZE": 200,
+        "HEIGHT_MAP_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_height_map.npy",
+        "HISTORY_FIGURE_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_training_history.png",
+        "INPUT_BASE_PHASE": 0.0,
+        "INPUT_ENCODING": "intensity",
+        "INPUT_INTENSITY_SCALE": 1.0,
+        "INPUT_PHASE_SCALE": 6.283185307179586,
+        "INPUT_TO_FIRST_LAYER_DISTANCE": 5e-05,
+        "KEEP_TRAINING": false,
+        "LAYER_DIAGNOSTICS_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_layer_diagnostics.png",
+        "LAYER_DISTANCE": 0.0001,
+        "LAYER_VIEWER_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_layer_viewer_before_training.png",
+        "LEARNING_RATE": 0.001,
+        "MATERIAL_REFRACTIVE_INDEX": 1.7227,
+        "NONLINEAR_CONFIG": [
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            }
+        ],
+        "NONLINEAR_DISTANCE": 0.0,
+        "NUM_DIFFRACTION_LAYERS": 20,
+        "PEA2PBI4_CONFIG": {
+            "material": "PEA2PbI4",
+            "thickness_nm": 127.8,
+            "wavelength_nm": 520.0,
+            "delta_T_NL": 0.458339,
+            "I_char_GW_cm2": 1.276821,
+            "T_ns": 0.391735,
+            "reference_intensity_GW_cm2": 1.276821,
+            "input_intensity_ratio": 16.0,
+            "intensity_scale_GW_cm2_per_unit": 20.429136,
+            "fit_R2": 0.99929699,
+            "fit_RMSE": 0.00324011,
+            "data_source": "Figure 2(f)"
+        },
+        "PEA_INPUT_INTENSITY_RATIO": 16.0,
+        "PEA_REFERENCE_INTENSITY": 1.276821,
+        "PIXEL_PITCH": 1e-06,
+        "RESULTS_DIR": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results",
+        "ROOT_DIR": "D:\\study\\D2NN\\repro",
+        "TEST_DIR": "D:\\study\\D2NN\\repro\\test",
+        "UPSAMPLE_SIZE": 100,
+        "USE_NONLINEAR": true,
+        "VIEW_RESULTS_DIR": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_sample_layer_views",
+        "WAVELENGTH": 5.2e-07,
+        "WEIGHTS_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\D2NN_PEA2PbI4_520nm.weights.h5"
+    },
+    "optical_geometry": {
+        "num_diffraction_layers": 20,
+        "num_nonlinear_gaps": 19,
+        "input_distance": 5e-05,
+        "inter_layer_distance": 0.0019,
+        "diffraction_distance": 0.00195,
+        "nonlinear_distance": 0.0,
+        "detector_distance": 0.0001,
+        "total_distance": 0.0020499999999999997
+    },
+    "phase_height_conversion": {
+        "delta_n": 0.7223999999999999,
+        "note": "delta_n 用于把相位调制层相位换算为等效高度；请确认配置中的折射率对应实际相位调制结构，不能直接把 PEA2PbI4 的材料参数当作相位板折射率。"
+    },
+    "nonlinear": {
+        "global_enabled": true,
+        "configured_gap_count": 19,
+        "configured_enabled_layer_count": 19,
+        "actual_layer_count": 19,
+        "actual_layers": [
+            {
+                "order": 1,
+                "model_layer_index": 2,
+                "layer_name": "nonlinear_layer_1",
+                "gap_index": 0,
+                "between_diffraction_layers": "1-2",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 2,
+                "model_layer_index": 4,
+                "layer_name": "nonlinear_layer_2",
+                "gap_index": 1,
+                "between_diffraction_layers": "2-3",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 3,
+                "model_layer_index": 6,
+                "layer_name": "nonlinear_layer_3",
+                "gap_index": 2,
+                "between_diffraction_layers": "3-4",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 4,
+                "model_layer_index": 8,
+                "layer_name": "nonlinear_layer_4",
+                "gap_index": 3,
+                "between_diffraction_layers": "4-5",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 5,
+                "model_layer_index": 10,
+                "layer_name": "nonlinear_layer_5",
+                "gap_index": 4,
+                "between_diffraction_layers": "5-6",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 6,
+                "model_layer_index": 12,
+                "layer_name": "nonlinear_layer_6",
+                "gap_index": 5,
+                "between_diffraction_layers": "6-7",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 7,
+                "model_layer_index": 14,
+                "layer_name": "nonlinear_layer_7",
+                "gap_index": 6,
+                "between_diffraction_layers": "7-8",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 8,
+                "model_layer_index": 16,
+                "layer_name": "nonlinear_layer_8",
+                "gap_index": 7,
+                "between_diffraction_layers": "8-9",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 9,
+                "model_layer_index": 18,
+                "layer_name": "nonlinear_layer_9",
+                "gap_index": 8,
+                "between_diffraction_layers": "9-10",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 10,
+                "model_layer_index": 20,
+                "layer_name": "nonlinear_layer_10",
+                "gap_index": 9,
+                "between_diffraction_layers": "10-11",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 11,
+                "model_layer_index": 22,
+                "layer_name": "nonlinear_layer_11",
+                "gap_index": 10,
+                "between_diffraction_layers": "11-12",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 12,
+                "model_layer_index": 24,
+                "layer_name": "nonlinear_layer_12",
+                "gap_index": 11,
+                "between_diffraction_layers": "12-13",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 13,
+                "model_layer_index": 26,
+                "layer_name": "nonlinear_layer_13",
+                "gap_index": 12,
+                "between_diffraction_layers": "13-14",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 14,
+                "model_layer_index": 28,
+                "layer_name": "nonlinear_layer_14",
+                "gap_index": 13,
+                "between_diffraction_layers": "14-15",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 15,
+                "model_layer_index": 30,
+                "layer_name": "nonlinear_layer_15",
+                "gap_index": 14,
+                "between_diffraction_layers": "15-16",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 16,
+                "model_layer_index": 32,
+                "layer_name": "nonlinear_layer_16",
+                "gap_index": 15,
+                "between_diffraction_layers": "16-17",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 17,
+                "model_layer_index": 34,
+                "layer_name": "nonlinear_layer_17",
+                "gap_index": 16,
+                "between_diffraction_layers": "17-18",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 18,
+                "model_layer_index": 36,
+                "layer_name": "nonlinear_layer_18",
+                "gap_index": 17,
+                "between_diffraction_layers": "18-19",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 19,
+                "model_layer_index": 38,
+                "layer_name": "nonlinear_layer_19",
+                "gap_index": 18,
+                "between_diffraction_layers": "19-20",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            }
+        ],
+        "gap_records": [
+            {
+                "gap_index": 0,
+                "between_diffraction_layers": "1-2",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_1",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 1,
+                "between_diffraction_layers": "2-3",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_2",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 2,
+                "between_diffraction_layers": "3-4",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_3",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 3,
+                "between_diffraction_layers": "4-5",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_4",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 4,
+                "between_diffraction_layers": "5-6",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_5",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 5,
+                "between_diffraction_layers": "6-7",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_6",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 6,
+                "between_diffraction_layers": "7-8",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_7",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 7,
+                "between_diffraction_layers": "8-9",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_8",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 8,
+                "between_diffraction_layers": "9-10",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_9",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 9,
+                "between_diffraction_layers": "10-11",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_10",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 10,
+                "between_diffraction_layers": "11-12",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_11",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 11,
+                "between_diffraction_layers": "12-13",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_12",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 12,
+                "between_diffraction_layers": "13-14",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_13",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 13,
+                "between_diffraction_layers": "14-15",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_14",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 14,
+                "between_diffraction_layers": "15-16",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_15",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 15,
+                "between_diffraction_layers": "16-17",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_16",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 16,
+                "between_diffraction_layers": "17-18",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_17",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 17,
+                "between_diffraction_layers": "18-19",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_18",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 18,
+                "between_diffraction_layers": "19-20",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_19",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            }
+        ],
+        "configuration_model_mismatches": []
+    },
+    "training": {
+        "batch_size": 100,
+        "epochs_configured": 1,
+        "epochs_completed": 1,
+        "learning_rate": 0.001,
+        "optimizer": "Adam",
+        "loss_function": "Mean Squared Error (MSE)",
+        "keep_training": false,
+        "history": {
+            "categorical_accuracy": [
+                0.14105454087257385
+            ],
+            "loss": [
+                0.10000000149011612
+            ],
+            "val_categorical_accuracy": [
+                0.14399999380111694
+            ],
+            "val_loss": [
+                0.10000000149011612
+            ]
+        }
+    },
+    "test": {
+        "metrics": {
+            "categorical_accuracy": 0.14560000598430634,
+            "loss": 0.10000000149011612
+        },
+        "argmax_accuracy": 0.1456,
+        "extra_metrics": {
+            "confusion_matrix_accuracy": 0.1456,
+            "confusion_matrix": [
+                [
+                    0,
+                    11,
+                    0,
+                    0,
+                    955,
+                    31,
+                    0,
+                    0,
+                    3,
+                    0
+                ],
+                [
+                    0,
+                    6,
+                    0,
+                    36,
+                    878,
+                    80,
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    0,
+                    765,
+                    234,
+                    0,
+                    0,
+                    1,
+                    0
+                ],
+                [
+                    0,
+                    3,
+                    0,
+                    0,
+                    898,
+                    93,
+                    0,
+                    0,
+                    6,
+                    0
+                ],
+                [
+                    0,
+                    1,
+                    0,
+                    0,
+                    822,
+                    176,
+                    0,
+                    0,
+                    1,
+                    0
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    1,
+                    575,
+                    389,
+                    2,
+                    0,
+                    32,
+                    1
+                ],
+                [
+                    0,
+                    2,
+                    0,
+                    0,
+                    832,
+                    164,
+                    0,
+                    0,
+                    2,
+                    0
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    1,
+                    809,
+                    183,
+                    5,
+                    0,
+                    2,
+                    0
+                ],
+                [
+                    0,
+                    1,
+                    0,
+                    0,
+                    744,
+                    16,
+                    0,
+                    0,
+                    239,
+                    0
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    0,
+                    939,
+                    61,
+                    0,
+                    0,
+                    0,
+                    0
+                ]
+            ],
+            "train_samples": 55000,
+            "validation_samples": 5000,
+            "test_samples": 10000,
+            "random_seed": 42,
+            "weights_path": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\D2NN_PEA2PbI4_520nm.weights.h5",
+            "validation_size": 5000
+        }
+    }
+}
+
+========== 模型结构 ==========
+Model: "D2NN_with_nonlinear"
+┌─────────────────────────────────┬────────────────────────┬───────────────┐
+│ Layer (type)                    │ Output Shape           │       Param # │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ input_field (InputLayer)        │ (None, 200, 200)       │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_1             │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_1               │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_2             │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_2               │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_3             │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_3               │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_4             │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_4               │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_5             │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_5               │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_6             │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_6               │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_7             │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_7               │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_8             │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_8               │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_9             │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_9               │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_10            │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_10              │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_11            │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_11              │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_12            │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_12              │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_13            │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_13              │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_14            │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_14              │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_15            │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_15              │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_16            │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_16              │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_17            │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_17              │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_18            │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_18              │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_19            │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_19              │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_20            │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ propagation_to_detector         │ (None, 200, 200)       │             0 │
+│ (AngularSpectrumPropagation)    │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ detector (Detector)             │ (None, 10)             │             0 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,400,002 (9.16 MB)
+ Trainable params: 800,000 (3.05 MB)
+ Non-trainable params: 0 (0.00 B)
+ Optimizer params: 1,600,002 (6.10 MB)
+

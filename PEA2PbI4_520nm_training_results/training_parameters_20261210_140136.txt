@@ -1,0 +1,519 @@
+========== D2NN 训练实验参数记录 ==========
+
+{
+    "record_time": "2026-12-10 14:01:36",
+    "config_module": "configs_PEA2PBI4",
+    "model": {
+        "name": "D2NN_with_nonlinear",
+        "input_dtype": "complex64",
+        "input_shape": [
+            null,
+            200,
+            200
+        ],
+        "output_shape": [
+            null,
+            10
+        ],
+        "layer_names": [
+            "input_field",
+            "diffraction_layer_1",
+            "nonlinear_layer_1",
+            "diffraction_layer_2",
+            "nonlinear_layer_2",
+            "diffraction_layer_3",
+            "propagation_to_detector",
+            "detector"
+        ],
+        "layer_types": [
+            "InputLayer",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "NonlinearActivation",
+            "DiffractionLayer",
+            "AngularSpectrumPropagation",
+            "Detector"
+        ],
+        "parameter_count": {
+            "total": 120000,
+            "trainable": 120000,
+            "non_trainable": 0
+        }
+    },
+    "config": {
+        "AIR_REFRACTIVE_INDEX": 1.0003,
+        "BATCH_SIZE": 100,
+        "BUFFER_SIZE": 1000,
+        "CONFUSION_MATRIX_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_confusion_matrix.png",
+        "DATA_DIR": "D:\\study\\D2NN\\repro\\data\\fashion",
+        "DETECTOR_DISTANCE": 0.0001,
+        "DETECTOR_LAYOUT_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_detector_layout.png",
+        "DETECTOR_REGIONS_BASE500": [
+            [
+                120,
+                170,
+                120,
+                170
+            ],
+            [
+                120,
+                170,
+                240,
+                290
+            ],
+            [
+                120,
+                170,
+                360,
+                410
+            ],
+            [
+                220,
+                270,
+                120,
+                170
+            ],
+            [
+                220,
+                270,
+                200,
+                250
+            ],
+            [
+                220,
+                270,
+                280,
+                330
+            ],
+            [
+                220,
+                270,
+                360,
+                410
+            ],
+            [
+                320,
+                370,
+                120,
+                170
+            ],
+            [
+                320,
+                370,
+                240,
+                290
+            ],
+            [
+                320,
+                370,
+                360,
+                410
+            ]
+        ],
+        "EPOCHS": 1,
+        "GRAY_IMAGE_DIR": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_gray_height_maps",
+        "GRID_SIZE": 200,
+        "HEIGHT_MAP_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_height_map.npy",
+        "HISTORY_FIGURE_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_training_history.png",
+        "INPUT_BASE_PHASE": 0.0,
+        "INPUT_ENCODING": "intensity",
+        "INPUT_INTENSITY_SCALE": 1.0,
+        "INPUT_PHASE_SCALE": 6.283185307179586,
+        "INPUT_TO_FIRST_LAYER_DISTANCE": 5e-05,
+        "KEEP_TRAINING": false,
+        "LAYER_DIAGNOSTICS_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_layer_diagnostics.png",
+        "LAYER_DISTANCE": 0.0001,
+        "LAYER_VIEWER_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_layer_viewer_before_training.png",
+        "LEARNING_RATE": 0.001,
+        "MATERIAL_REFRACTIVE_INDEX": 1.7227,
+        "NONLINEAR_CONFIG": [
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            },
+            {
+                "enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                }
+            }
+        ],
+        "NONLINEAR_DISTANCE": 0.0,
+        "NUM_DIFFRACTION_LAYERS": 3,
+        "PEA2PBI4_CONFIG": {
+            "material": "PEA2PbI4",
+            "thickness_nm": 127.8,
+            "wavelength_nm": 520.0,
+            "delta_T_NL": 0.458339,
+            "I_char_GW_cm2": 1.276821,
+            "T_ns": 0.391735,
+            "reference_intensity_GW_cm2": 1.276821,
+            "input_intensity_ratio": 16.0,
+            "intensity_scale_GW_cm2_per_unit": 20.429136,
+            "fit_R2": 0.99929699,
+            "fit_RMSE": 0.00324011,
+            "data_source": "Figure 2(f)"
+        },
+        "PEA_INPUT_INTENSITY_RATIO": 16.0,
+        "PEA_REFERENCE_INTENSITY": 1.276821,
+        "PIXEL_PITCH": 1e-06,
+        "RESULTS_DIR": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results",
+        "ROOT_DIR": "D:\\study\\D2NN\\repro",
+        "TEST_DIR": "D:\\study\\D2NN\\repro\\test",
+        "UPSAMPLE_SIZE": 100,
+        "USE_NONLINEAR": true,
+        "VIEW_RESULTS_DIR": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\PEA2PbI4_sample_layer_views",
+        "WAVELENGTH": 5.2e-07,
+        "WEIGHTS_PATH": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\D2NN_PEA2PbI4_520nm.weights.h5"
+    },
+    "optical_geometry": {
+        "num_diffraction_layers": 3,
+        "num_nonlinear_gaps": 2,
+        "input_distance": 5e-05,
+        "inter_layer_distance": 0.0002,
+        "diffraction_distance": 0.00025,
+        "nonlinear_distance": 0.0,
+        "detector_distance": 0.0001,
+        "total_distance": 0.00035
+    },
+    "phase_height_conversion": {
+        "delta_n": 0.7223999999999999,
+        "note": "delta_n 用于把相位调制层相位换算为等效高度；请确认配置中的折射率对应实际相位调制结构，不能直接把 PEA2PbI4 的材料参数当作相位板折射率。"
+    },
+    "nonlinear": {
+        "global_enabled": true,
+        "configured_gap_count": 2,
+        "configured_enabled_layer_count": 2,
+        "actual_layer_count": 2,
+        "actual_layers": [
+            {
+                "order": 1,
+                "model_layer_index": 2,
+                "layer_name": "nonlinear_layer_1",
+                "gap_index": 0,
+                "between_diffraction_layers": "1-2",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            },
+            {
+                "order": 2,
+                "model_layer_index": 4,
+                "layer_name": "nonlinear_layer_2",
+                "gap_index": 1,
+                "between_diffraction_layers": "2-3",
+                "configured_enabled": true,
+                "configured_activation": "pea2pbi4",
+                "activation": "pea2pbi4",
+                "material": "PEA2PbI4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "epsilon": 1e-08,
+                "custom_function": null
+            }
+        ],
+        "gap_records": [
+            {
+                "gap_index": 0,
+                "between_diffraction_layers": "1-2",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_1",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            },
+            {
+                "gap_index": 1,
+                "between_diffraction_layers": "2-3",
+                "configured_enabled": true,
+                "effective_enabled": true,
+                "activation": "pea2pbi4",
+                "params": {
+                    "material": "PEA2PbI4",
+                    "thickness_nm": 127.8,
+                    "wavelength_nm": 520.0,
+                    "delta_T_NL": 0.458339,
+                    "I_char_GW_cm2": 1.276821,
+                    "T_ns": 0.391735,
+                    "reference_intensity_GW_cm2": 1.276821,
+                    "input_intensity_ratio": 16.0,
+                    "intensity_scale_GW_cm2_per_unit": 20.429136,
+                    "fit_R2": 0.99929699,
+                    "fit_RMSE": 0.00324011,
+                    "data_source": "Figure 2(f)"
+                },
+                "actually_built": true,
+                "actual_layer_name": "nonlinear_layer_2",
+                "actual_activation": "pea2pbi4",
+                "configuration_matches_model": true
+            }
+        ],
+        "configuration_model_mismatches": []
+    },
+    "training": {
+        "batch_size": 100,
+        "epochs_configured": 1,
+        "epochs_completed": 1,
+        "learning_rate": 0.001,
+        "optimizer": "Adam",
+        "loss_function": "Mean Squared Error (MSE)",
+        "keep_training": false,
+        "history": {
+            "categorical_accuracy": [
+                0.34119999408721924
+            ],
+            "loss": [
+                0.0869816243648529
+            ],
+            "val_categorical_accuracy": [
+                0.46619999408721924
+            ],
+            "val_loss": [
+                0.08128175139427185
+            ]
+        }
+    },
+    "test": {
+        "metrics": {
+            "categorical_accuracy": 0.4625000059604645,
+            "loss": 0.08144350349903107
+        },
+        "argmax_accuracy": 0.4625,
+        "extra_metrics": {
+            "confusion_matrix_accuracy": 0.4625,
+            "confusion_matrix": [
+                [
+                    671,
+                    77,
+                    8,
+                    52,
+                    153,
+                    0,
+                    0,
+                    0,
+                    38,
+                    1
+                ],
+                [
+                    0,
+                    939,
+                    0,
+                    13,
+                    46,
+                    0,
+                    0,
+                    0,
+                    2,
+                    0
+                ],
+                [
+                    61,
+                    6,
+                    0,
+                    2,
+                    842,
+                    0,
+                    0,
+                    0,
+                    84,
+                    5
+                ],
+                [
+                    10,
+                    412,
+                    1,
+                    324,
+                    240,
+                    0,
+                    0,
+                    0,
+                    13,
+                    0
+                ],
+                [
+                    3,
+                    40,
+                    0,
+                    2,
+                    927,
+                    0,
+                    1,
+                    0,
+                    22,
+                    5
+                ],
+                [
+                    0,
+                    1,
+                    9,
+                    2,
+                    144,
+                    134,
+                    0,
+                    9,
+                    87,
+                    614
+                ],
+                [
+                    137,
+                    52,
+                    1,
+                    19,
+                    709,
+                    0,
+                    0,
+                    0,
+                    73,
+                    9
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    0,
+                    42,
+                    60,
+                    0,
+                    19,
+                    7,
+                    872
+                ],
+                [
+                    2,
+                    3,
+                    0,
+                    6,
+                    49,
+                    0,
+                    0,
+                    0,
+                    637,
+                    303
+                ],
+                [
+                    0,
+                    1,
+                    22,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    3,
+                    974
+                ]
+            ],
+            "train_samples": 55000,
+            "validation_samples": 5000,
+            "test_samples": 10000,
+            "random_seed": 42,
+            "weights_path": "D:\\study\\D2NN\\repro\\PEA2PbI4_520nm_training_results\\D2NN_PEA2PbI4_520nm.weights.h5",
+            "validation_size": 5000
+        }
+    }
+}
+
+========== 模型结构 ==========
+Model: "D2NN_with_nonlinear"
+┌─────────────────────────────────┬────────────────────────┬───────────────┐
+│ Layer (type)                    │ Output Shape           │       Param # │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ input_field (InputLayer)        │ (None, 200, 200)       │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_1             │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_1               │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_2             │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ nonlinear_layer_2               │ (None, 200, 200)       │             0 │
+│ (NonlinearActivation)           │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ diffraction_layer_3             │ (None, 200, 200)       │        40,000 │
+│ (DiffractionLayer)              │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ propagation_to_detector         │ (None, 200, 200)       │             0 │
+│ (AngularSpectrumPropagation)    │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ detector (Detector)             │ (None, 10)             │             0 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 360,002 (1.37 MB)
+ Trainable params: 120,000 (468.75 KB)
+ Non-trainable params: 0 (0.00 B)
+ Optimizer params: 240,002 (937.51 KB)
+
