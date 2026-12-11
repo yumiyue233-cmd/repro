@@ -361,7 +361,7 @@ def main():
                 "KEEP_TRAINING=True，但找不到 PEA2PbI4 权重："
                 + CFG.WEIGHTS_PATH
             )
-        model.load_weights(WEIGHTS_PATH)
+        model.load_weights(CFG.WEIGHTS_PATH)
         print("已加载已有 PEA2PbI4 权重，继续训练。")
 
     checkpoint = tf.keras.callbacks.ModelCheckpoint(
