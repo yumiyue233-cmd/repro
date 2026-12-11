@@ -7,7 +7,6 @@ from .mnist_reader import load_mnist
 
 
 def load_dataset(data_dir):
-
     """读取训练集和测试集。"""
 
     train_images, train_labels = load_mnist(
@@ -68,7 +67,7 @@ def load_test_dataset(data_dir):
 
 def encode_input_field(
     image,
-    encoding="intensity",
+    encoding="amplitude",
     base_phase=0.0,
     phase_scale=6.283185307179586,
     intensity_scale=1.0,
@@ -82,18 +81,21 @@ def encode_input_field(
         已归一化到 [0, 1] 的图像张量。
 
     encoding:
-        "phase"     : 相位编码
-        "intensity" : 强度编码
+        "amplitude" : 振幅编码，U = image * exp(i * base_phase)
+                      与 Kaggle 笔记中将归一化灰度值直接作为
+                      复数输入实部的方式一致。
+        "intensity" : 强度编码，U = sqrt(intensity) * exp(i*base_phase)
+        "phase"     : 相位编码，U = exp(i*(phase_scale*image+base_phase))
 
     base_phase:
         输入光场的背景相位，单位 rad。
 
     phase_scale:
-        相位编码系数， 2*pi。
+        相位编码系数，默认 2*pi。
 
     intensity_scale:
-        强度编码的尺度。
-        1.0 表示相对强度；只有经过物理标定后才能将其解释为 W/m²。
+        强度编码的尺度。仅在 encoding="intensity" 时使用。
+        1.0 表示归一化相对强度，不代表 W/m²。
 
     Returns
     -------
@@ -102,62 +104,52 @@ def encode_input_field(
     """
 
     image = tf.cast(image, tf.float32)
-
-    # 防止图像数据超出正常范围
     image = tf.clip_by_value(image, 0.0, 1.0)
-
     base_phase = tf.cast(base_phase, tf.float32)
 
-    if encoding == "phase":
-
-        # 振幅恒定，图像信息写入相位
-        amplitude = tf.ones_like(image)
-
-        phase = (
-            phase_scale * image
-            + base_phase
-        )
+    if encoding == "amplitude":
+        # 直接将归一化灰度值作为光场振幅。
+        # base_phase=0 时，U = image + 0j。
+        amplitude = image
+        phase = tf.ones_like(image) * base_phase
 
     elif encoding == "intensity":
-
-        # 图像信息写入光强
+        # 图像信息写入光强：I_field = intensity_scale * image。
         intensity = intensity_scale * image
-
-        # 光强转换为振幅
-        amplitude = tf.sqrt(
-            tf.maximum(intensity, 0.0)
-        )
-
-        # 初始相位设为均匀背景相位
+        amplitude = tf.sqrt(tf.maximum(intensity, 0.0))
         phase = tf.ones_like(image) * base_phase
+
+    elif encoding == "phase":
+        # 振幅恒定，图像信息写入相位。
+        amplitude = tf.ones_like(image)
+        phase = phase_scale * image + base_phase
 
     else:
         raise ValueError(
             f"不支持的输入编码模式: {encoding}。"
-            "请选择 'phase' 或 'intensity'。"
+            "请选择 'amplitude'、'intensity' 或 'phase'。"
         )
 
-    # 构造复数光场：
-    # U = A * exp(i*phase)
+    # 构造复数光场：U = A * exp(i*phase)。
     real_part = amplitude * tf.cos(phase)
     imag_part = amplitude * tf.sin(phase)
 
-    field = tf.complex(
-        real_part,
-        imag_part
-    )
+    field = tf.complex(real_part, imag_part)
 
     return tf.cast(field, tf.complex64)
 
 
 def preprocess_image(image, config):
     """
-    将单张灰度图转换为指定配置的复数光场。
+    将单张灰度图转换为指定配置的复数输入光场。
+
+    保留原仓库的数据尺寸处理：
+    28x28 -> UPSAMPLE_SIZE x UPSAMPLE_SIZE -> GRID_SIZE x GRID_SIZE。
     """
 
     image = tf.cast(image, tf.float32)
 
-    # 28x28 -> 100x100
+    # 28x28 -> UPSAMPLE_SIZE x UPSAMPLE_SIZE
     image = tf.image.resize(
         image,
         [config.UPSAMPLE_SIZE, config.UPSAMPLE_SIZE],
@@ -166,10 +158,9 @@ def preprocess_image(image, config):
 
     # 归一化至 [0, 1]
     image = image / 255.0
-
     image = tf.squeeze(image, axis=-1)
 
-    # 根据配置编码为复数光场
+    # 根据配置编码为复数输入光场
     field = encode_input_field(
         image=image,
         encoding=config.INPUT_ENCODING,
@@ -184,8 +175,8 @@ def preprocess_image(image, config):
             "GRID_SIZE 必须大于或等于 UPSAMPLE_SIZE"
         )
 
+    # 居中补零至 GRID_SIZE x GRID_SIZE
     total_pad = config.GRID_SIZE - config.UPSAMPLE_SIZE
-
     pad_before = total_pad // 2
     pad_after = total_pad - pad_before
 
@@ -205,13 +196,8 @@ def preprocess_image(image, config):
     return tf.cast(field, tf.complex64)
 
 
-
 def preprocess(image, label, config):
-
-    field = preprocess_image(
-        image,
-        config
-    )
+    field = preprocess_image(image, config)
 
     label = tf.one_hot(
         tf.cast(label, tf.int32),
@@ -219,7 +205,6 @@ def preprocess(image, label, config):
     )
 
     return field, label
-
 
 
 def build_dataset(
@@ -245,19 +230,13 @@ def build_dataset(
     )
 
     if training:
-
         dataset = dataset.shuffle(
             buffer_size=config.BUFFER_SIZE,
             seed=seed,
             reshuffle_each_iteration=True
         )
 
-    dataset = dataset.batch(
-        config.BATCH_SIZE
-    )
-
-    dataset = dataset.prefetch(
-        tf.data.AUTOTUNE
-    )
+    dataset = dataset.batch(config.BATCH_SIZE)
+    dataset = dataset.prefetch(tf.data.AUTOTUNE)
 
     return dataset
